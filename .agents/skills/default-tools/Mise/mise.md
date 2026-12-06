@@ -25,7 +25,7 @@ sudo install -D -o root -g root -m 0644 <tracked-manifest.toml> /etc/mise/config
 
 ## Install (needs root)
 
-First machine only: install mise itself.
+Run these with sudo, or hand them to the user when sudo is unavailable. First machine only: install mise itself.
 
 ```bash
 curl https://mise.run | sh

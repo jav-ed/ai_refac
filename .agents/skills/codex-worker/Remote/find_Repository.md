@@ -50,6 +50,6 @@ All on javPc:
 
 1. **Agree on the path, the Forgejo organisation and the name** with the user. The path is under the code root; organisations in use include `infra`, `Rishta` and `inform_Space`.
 2. **Create it with its skills:** `skillmirror init ~/Schreibtisch/Javed/0_Right_Sirat/1_Code/<path> <skills>`, which brings the mandatory skills, git, the `doc-start` scaffold and `AGENTS.md` (the `skill-writer` skill documents `init` and its options). Then fill the docs as the `doc-start` skill says, and make the first commit.
-3. **Create the Forgejo repository.** Token and API access follow the `ci-cd` skill (its Forgejo API page: where the token lives, how to pass it through fnox, the read-only check to run first); install that skill where it is missing. It has no call for creating a repository, so only this one is here: `POST https://git.zetunweb.com/api/v1/orgs/<org>/repos` with the body `{"name": "<name>", "private": true}`, expecting HTTP 201. It changes the server: confirm organisation, name and visibility with the user first. Not yet run from this skill.
+3. **Create the Forgejo repository** as the `ci-cd` skill's "Create a repository" page says (token checks, the call, the expected answer); install that skill where it is missing. It changes the server: confirm organisation, name and visibility with the user first.
 4. **Push:** `git remote add origin https://git.zetunweb.com/<org>/<name>.git && git push -u origin main`.
 5. **Clone on g12** as in 2, step 2, and record the path in the new repository's machine-paths doc.

@@ -23,7 +23,7 @@ To print the public key of an existing machine later: `age-keygen -y ~/.config/a
 | jav (local, `javPc`) | `age1uy9ps3p4460de20v8fgvt6gyg5ml0wscesd32m4693567aaumgnsspt8x5` |
 | g12 (server, `mail.zetunweb.com`) | `age1areaucgxqcwvnsnr3mpz46g27pc9gf8qqcvaaa3k5fn3fluvde3s27cql9` |
 
-Any new encrypted file should include both so it opens on either machine.
+Any new encrypted file should include both so it opens on either machine. The exception is a local store that stays on one machine and is encrypted to that machine's key only ([Fnox as another tool's credential store](../Fnox/tool_Credentials.md)).
 
 **Sops** (`age:` value in `.sops.yaml`, comma-separated):
 

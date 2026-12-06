@@ -1,0 +1,28 @@
+# Local shortcuts. Each recipe calls the same step script Woodpecker runs;
+# nothing here loads configuration or installs a tool.
+steps := "Code/CI_CD/Steps"
+
+default:
+    @just --list
+
+[doc('Check that every tool the release steps use is installed.')]
+preflight:
+    {{steps}}/00_Preflight.sh
+
+[doc('The quality gate. Changes no file.')]
+quality: preflight
+    {{steps}}/01_Quality.sh
+
+[doc('Build the release output and package it as one archive. Nothing leaves this machine.')]
+package: quality
+    {{steps}}/02_Build.sh
+    {{steps}}/03_Package.sh
+
+[doc('The whole release by hand: quality, build, package, upload, install on the host, verify.')]
+deploy: package
+    {{steps}}/04_Deploy.sh
+    {{steps}}/05_Verify.sh
+
+[doc('Which release is active on the host and whether it answers.')]
+release-status:
+    bash -c 'source Code/CI_CD/Lib/runtime.sh && ci_ssh "$CI_REMOTE_RELEASE_COMMAND status"'

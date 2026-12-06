@@ -19,4 +19,4 @@ Entry point(s): the key files an agent would need to know to orient in the code 
 
 Note: this file lives at `Project_Manag/Docs/doc_Start.md`, so all link paths above are relative to `Project_Manag/Docs/`. Do not prepend `Project_Manag/Docs/` to them.
 
-The italicized paragraph at the top is the navigation-first preamble. Copy it verbatim into every `doc_Start.md` (rule 1 in `writing_Rules.md`); only the summary, entry points, and link list change per repo.
+The italicized paragraph at the top is the navigation-first preamble. Copy it verbatim into every `doc_Start.md` (rule 1 in [Writing rules](../Writing/writing_Rules.md)); only the summary, entry points, and link list change per repo.

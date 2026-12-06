@@ -1,6 +1,6 @@
 # Release layout, retention and rollback
 
-How a static site lands on the host and how an older version is kept or put back. This page is the one place that says it; the deploy template, the architecture page, the daily workflow and the stack skills point here instead of describing it again. It states the general rule. A repository may override it where it has a reason, and then says so in its own docs (see the end of this page).
+How a static site lands on the host and how an older version is kept or put back. An application release (a process the host restarts) uses a different layout, a `current` link and a root-owned install command, described in the [Release contract](../App_Release/release_Contract.md). This page is the one place that says it for static sites; the deploy template, the architecture page, the daily workflow and the stack skills point here instead of describing it again. It states the general rule. A repository may override it where it has a reason, and then says so in its own docs (see the end of this page).
 
 ## Layout on the host
 

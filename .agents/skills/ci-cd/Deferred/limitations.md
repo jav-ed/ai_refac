@@ -9,6 +9,7 @@ This CI/CD skill is the current project-pipeline workflow for Zetun Astro repos.
 - Local backend, no containers.
 - One primary agent machine with absolute project paths.
 - Static Astro builds deployed to a Caddy-served Linux host by rsync and atomic symlink swap.
+- Application releases (Rust service, Bun app) built on the runner and installed on one Linux host by its root-owned release command; one host per application.
 - Project pipelines use the local `Code/CI_CD/` folder shape.
 - Secrets are handled through the skill-owned `Platform/Secrets/fnox.toml`.
 

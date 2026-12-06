@@ -42,7 +42,7 @@ Do not create `Detail/` mechanically. When the alleged detail is required for ev
 
 ## Repo-bound skill
 
-The skill links to one repository's docs, tells the agent to run a recipe only that repository defines, or names that repository's projects. Copied elsewhere, the links are dead and the recipes fail. Move the knowledge into the skill (policy, exact commands, verification), or into that repository's docs. See Independence in [SKILL.md](../SKILL.md).
+The skill links to one repository's docs, uses an absolute path, links another skill by path instead of naming it, tells the agent to run a recipe only that repository defines, or names that repository's projects. Copied elsewhere, the links are dead and the recipes fail. Move the knowledge into the skill (policy, exact commands, verification), or into that repository's docs. See Independence in [SKILL.md](../SKILL.md).
 
 ## Gotcha dump
 

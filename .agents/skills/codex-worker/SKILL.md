@@ -93,7 +93,7 @@ The skill has seen little real use yet, so expect gaps. Treat every worker you m
 - **What to record:** a command or flag that behaves differently than written, a new failure and its fix, a cost or timing figure, a brief that worked noticeably better or worse, a new Codex version that changes something, a judgement about Codex that the owner gives. Write down what was tested and what was not.
 - **Where:** the page that owns the topic (the Navigation below says which); a new topic gets its own page with a link from its parent. Follow the `skill-writer` skill (labels, common case inline, no gotcha dump), and the `file-tree-optimization` skill when pages or folders need regrouping.
 - **Code:** what gets written a second time belongs in `Code/`, as `interrupt_turn.py` (the daemon's turn interrupt) and `stop_turn.sh` (stopping a turn and its commands) did; `codex_worker.sh` and `codex_host.sh` are the two entry points. A project's own Just recipes are no home for it, because the skill must work in every project.
-- **Shipping:** the skill is in every project, so a change made in one project's copy goes to the vault and on to the others as the `skill-writer` skill describes (`skillmirror promote codex-worker`, then `skillmirror sync codex-worker`). Tell the user what changed and why.
+- **Shipping:** the skill is in every project, so a change made in one project's copy goes to the vault and on to the others as the `skill-writer` skill describes (`skillmirror promote codex-worker`, then `skillmirror sync codex-worker`). Commit only the vault and the project you work in, never the other projects the sync reaches. Tell the user what changed and why.
 
 ## Navigation
 

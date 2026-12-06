@@ -39,6 +39,8 @@ The expected entry shape:
 
 Use stable shortcut names in docs and commands first. Link to `internal_Repo_Paths.md` when the absolute checkout path matters. If a repo has different paths on different hosts, add another host-scoped table instead of overwriting the existing one.
 
+The table says where a repo is and, in one line, why it is in the working set. What each repository of a project owns and how they depend on each other is in its `Descr/responsibility.md`, see [Several repositories](../Structure/several_Repos.md). Skills are not repositories and are not listed here.
+
 ## Gitignore
 
 The `bootstrap.sh` script appends `Repos/` to `.gitignore` (creating the file if absent) when run. If the folder appears later in a project that did not bootstrap, add the line by hand. There is no exception pattern: nothing inside `/Repos/` is tracked. The other lines a repo ignores, and where they go, are in [Gitignore](gitignore.md).

@@ -20,7 +20,7 @@ fnox doctor
 
 ## Known recipients (our devices)
 
-Any new `fnox.toml` should include the public keys of both managed devices so secrets are decryptable on either machine. The ready-to-paste `[providers]` block lives in [Age keys and recipients](../Age/keys_And_Recipients.md).
+Any new committed `fnox.toml` should include the public keys of both managed devices so secrets are decryptable on either machine. A local store that stays on one machine is the exception: [Fnox as another tool's credential store](tool_Credentials.md). The ready-to-paste `[providers]` block lives in [Age keys and recipients](../Age/keys_And_Recipients.md).
 
 ## Initialize a new project
 
@@ -77,8 +77,8 @@ Docs are under `Repos/fnox/docs/`:
 ## First secret
 
 ```bash
-fnox set DATABASE_URL "postgresql://localhost/mydb"
-fnox get DATABASE_URL                        # verify decryption
+fnox set DATABASE_URL                        # hidden prompt; or pipe the value in on stdin
+fnox get DATABASE_URL >/dev/null && echo ok  # verify decryption without printing the value
 fnox exec -- env | grep DATABASE_URL         # verify injection
 ```
 

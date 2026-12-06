@@ -2,13 +2,13 @@
 
 hk is a git hook runner by jdx. It defines hooks per repository in `hk.pkl`. Use it to run checks, formatting, or scripts at Git events such as `pre-commit`, `pre-push`, and `post-merge`.
 
-Install hk and Pkl as shared system tools (tool names `hk` and `pkl`, procedure in [Mise](../Mise/linker_Mise.md); GitHub CLI `gh` comes from the same group), then run `hk install --global` once. Do not wrap hooks with `mise x`: hook commands must resolve through stable system paths.
+Install hk and Pkl as shared system tools (tool names `hk` and `pkl`, procedure in [Mise](../Mise/mise.md); GitHub CLI `gh` comes from the same group), then run `hk install --global` once. Do not wrap hooks with `mise x`: hook commands must resolve through stable system paths.
 
 ## Two install modes
 
 | Mode | Command | When |
 |---|---|---|
-| **Global** (recommended) | `hk install --global` | Git 2.54+ — installs config-based hooks into `~/.gitconfig`. Every repo with `hk.pkl` "just works"; repos without one are silent no-ops. |
+| **Global** (recommended) | `hk install --global` | Git 2.54+: installs config-based hooks into `~/.gitconfig`. Every repo with `hk.pkl` "just works"; repos without one are silent no-ops. |
 | **Per-repo** (fallback) | `hk install` (in repo) | When Git 2.54+ isn't viable or you want hk scoped to specific repos. Falls back to script shims in `.git/hooks/` on older Git. |
 
 > Don't run both. If global is active, per-repo install on top fires hooks **twice per event** because Git aggregates `hook.<name>.command` across scopes.

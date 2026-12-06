@@ -1,0 +1,4 @@
+interface:
+  display_name: "muslim-voice"
+  short_description: "Write in a natural Muslim voice: salam, words, spelling"
+  default_prompt: "Use $muslim-voice to write or review this text in a natural Muslim voice."

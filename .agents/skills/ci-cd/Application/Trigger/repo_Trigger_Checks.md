@@ -28,7 +28,9 @@ Expected:
 - `.woodpecker.yml`, `justfile`, and `Code/CI_CD/` are tracked.
 - no uncommitted CI changes are required for the expected run.
 
-Compare the local file shape with the skill template:
+A repository whose pipeline folder has another name (for example `Code/Operations/<Name>_Deploy_Pipe/`) is checked the same way with that folder in place of `Code/CI_CD`, and the step script names in this page follow its own steps (an app release starts at `00_Preflight.sh`, not `01_Install.sh`).
+
+Compare the local file shape with the skill template of the repository's shape (static site shown; a Rust binary tool uses `Template/Rust_Binary/`, an app release `Template/App_Release/`):
 
 ```text
 .agents/skills/ci-cd/Template/.woodpecker.yml

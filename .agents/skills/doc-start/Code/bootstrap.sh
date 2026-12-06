@@ -33,23 +33,47 @@ create_file() {
   fi
 }
 
-ensure_gitignore_line() {
-  local line="$1"
-  touch .gitignore
-  if grep -Fxq "$line" .gitignore; then
-    echo "  exists:  .gitignore line '$line'"
-  else
-    printf '%s\n' "$line" >> .gitignore
-    echo "  added:   .gitignore line '$line'"
+# The lines every repository ignores live in one place, Templates/gitignore_Baseline.txt (see Tooling/gitignore.md).
+# A new .gitignore gets the template with its comments (its opening note, up to the first blank line, stays behind).
+# An existing one gets the lines it lacks (exact-line match) as one marked block at the end, to be moved into place.
+ensure_gitignore_baseline() {
+  local template="$BOOTSTRAP_SCRIPT_DIR/../Templates/gitignore_Baseline.txt"
+  if [[ ! -f "$template" ]]; then
+    echo "bootstrap: the gitignore baseline is missing at $template; the doc-start skill folder is incomplete." >&2
+    exit 1
   fi
+  if [[ ! -f .gitignore ]]; then
+    awk 'started; /^$/ { started = 1 }' "$template" > .gitignore
+    echo "  created: .gitignore from the baseline template"
+    return
+  fi
+  local line missing=()
+  while IFS= read -r line; do
+    [[ -z "$line" || "$line" == \#* ]] && continue
+    grep -Fxq -- "$line" .gitignore || missing+=("$line")
+  done < "$template"
+  if (( ${#missing[@]} == 0 )); then
+    echo "  exists:  .gitignore holds every baseline line"
+    return
+  fi
+  # A file without a final newline would glue the first added line onto its last one.
+  [[ -s .gitignore && -n "$(tail -c 1 .gitignore)" ]] && printf '\n' >> .gitignore
+  {
+    printf '\n# Added by the doc-start bootstrap from Templates/gitignore_Baseline.txt: move into the baseline section.\n'
+    printf '%s\n' "${missing[@]}"
+  } >> .gitignore
+  echo "  added:   ${#missing[@]} baseline line(s) to .gitignore: ${missing[*]}"
 }
 
 echo "doc-start bootstrap in $(pwd)"
 
 # Required folders under Project_Manag/Docs/
-for area in Architecture Decisions Descr Research Setup; do
+for area in Architecture Brand Decisions Descr Research Setup; do
   create_dir "Project_Manag/Docs/$area"
 done
+
+# Every project has a main voice file; its topic files sit beside it (see Structure/voice_Convention.md).
+create_dir "Project_Manag/Docs/Brand/Voice"
 
 # Live_Working folder
 create_dir "Project_Manag/Live_Working"
@@ -67,6 +91,7 @@ Entry point(s): the key files an agent would need to know to orient in the code 
 ## Docs
 
 - [Architecture](Architecture/linker_Architecture.md): structure, systems, technical layout, integration boundaries
+- [Brand](Brand/linker_Brand.md): how the project speaks and looks: the main voice file with the rules every text follows, and visual identity once it exists
 - [Decisions](Decisions/linker_Decisions.md): important decisions, tradeoffs, ADR-like notes
 - [Descr](Descr/linker_Descr.md): what the repo or product does, domain model, conceptual descriptions
 - [Research](Research/linker_Research.md): research, comparisons, external analysis
@@ -79,7 +104,7 @@ Entry point(s): the key files an agent would need to know to orient in the code 
 EOF
 )"
 
-# Linker stubs in each required area (Setup gets a specialised stub below)
+# Linker stubs in each required area (Brand and Setup get specialised stubs below)
 for area in Architecture Decisions Descr Research; do
   linker_path="Project_Manag/Docs/$area/linker_$area.md"
   create_file "$linker_path" "$(cat <<EOF
@@ -93,6 +118,42 @@ A short summary of this area: what it covers, what kinds of tasks or questions b
 EOF
 )"
 done
+
+# Specialised linker_Brand.md: links to the voice file only; voice.md links its own topic files.
+create_file "Project_Manag/Docs/Brand/linker_Brand.md" "$(cat <<'EOF'
+# linker_Brand
+
+How this project speaks and looks. The voice comes first and exists in every project; logo, fonts, colours and other visual identity are added beside it when they exist. Replace this paragraph with the actual summary.
+
+## Docs
+
+- [Voice](Voice/voice.md): the main voice file: who reads our texts, how we sound, the rules every text follows and the words we choose. It links the topic files in `Voice/` (one language, one subject, one kind of message). Read it before writing or changing any text a person reads.
+EOF
+)"
+
+# Main voice file stub. Keep it in step with the template in Structure/voice_Convention.md.
+create_file "Project_Manag/Docs/Brand/Voice/voice.md" "$(cat <<'EOF'
+# Brand: Voice
+
+*This is the main voice file: how this project speaks in everything a person reads (screens, pages, mails, notices, error messages, docs). It holds the rules every text follows. A topic that only some texts need has its own file in this folder and is linked at the end, so open it only when the task calls for it.*
+
+Who reads our texts and how we want to sound to them. Replace this paragraph with two or three sentences.
+
+## Rules for every text
+
+- Replace with the first rule: one line, its reason, and a short example where that helps.
+
+## Words we choose
+
+| We say | Never | Why |
+| --- | --- | --- |
+| the word we use | the word we avoid | the reason, in a few words |
+
+## Topics with their own file
+
+- (None yet. Add `[Short label](topic.md): when to read it` once a topic only some texts need gets its own file.)
+EOF
+)"
 
 # Specialised linker_Setup.md — already references internal_Repo_Paths.md and repos_List.md as siblings
 create_file "Project_Manag/Docs/Setup/linker_Setup.md" "$(cat <<'EOF'
@@ -154,7 +215,7 @@ Third-party or external repos cloned locally for source-code or documentation re
 
 First-party repos do not belong here. Track those in [Internal repo paths](internal_Repo_Paths.md).
 
-Convention: every clone uses `git clone --depth 1` and lands inside `/Repos/`. See `.agents/skills/doc-start/References/repos_Convention.md` (if available) for the full rules.
+Convention: every clone uses `git clone --depth 1` and lands inside `/Repos/`. The full rules are in the `doc-start` skill (Repos convention).
 
 ## Repos
 
@@ -167,7 +228,6 @@ Convention: every clone uses `git clone --depth 1` and lands inside `/Repos/`. S
 -->
 EOF
 )"
-ensure_gitignore_line "Repos/"
 
 # Scratch folder at repo root (fully gitignored) + four standard subfolders.
 # Created unconditionally; if a project does not use them, the empty folders
@@ -177,13 +237,9 @@ create_dir "Scratch/Agent_Tasks"
 create_dir "Scratch/Screenshots"
 create_dir "Scratch/Design"
 create_dir "Scratch/Audit"
-ensure_gitignore_line "Scratch/"
 
-# Per-machine state of the agent tools that work in the repo (see References/gitignore.md): the impeccable design
-# skill's working folder and its downloaded program, and the playwright-cli folder.
-ensure_gitignore_line ".impeccable/"
-ensure_gitignore_line ".playwright*"
-ensure_gitignore_line "**/skills/impeccable/scripts/bin/"
+# The baseline covers Repos/ and Scratch/ above, secrets, Generated/, language and agent-tool output.
+ensure_gitignore_baseline
 
 bash "$BOOTSTRAP_SCRIPT_DIR/install_Scratch.sh" "$PWD"
 

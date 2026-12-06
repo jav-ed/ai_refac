@@ -23,7 +23,7 @@ sudo pacman -S --needed eza
 
 Use existing package databases or the machine's normal update procedure; do not introduce a partial system upgrade. For a machine that manages eza through the shared mise baseline, update the owning manifest and approved executable link, then use its installation recipe. Avoid shell activation, shims, and project-local tool versions for a shared system command.
 
-- [Default tools](../../default-tools/SKILL.md): the shared mise acquisition policy and navigation to the owning system-tool installation procedures.
+- The `default-tools` skill: the shared mise acquisition policy and navigation to the owning system-tool installation procedures.
 - [Upstream installation guide](https://github.com/eza-community/eza/blob/main/INSTALL.md): supported distribution packages and official binary installation for other operating systems.
 
 ## Official binary for a user installation

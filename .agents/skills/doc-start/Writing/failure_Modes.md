@@ -14,6 +14,10 @@ When a sub-folder has its own linker, the parent should point to that sub-linker
 
 `doc_Start.md` is not a sitemap of every doc in the repo. Including everything makes the entry page longer to scan and gives no signal about what to read first. Include only what the agent needs to decide where to go next; route everything else through linkers.
 
+## Leaf that became a dump
+
+A leaf doc that keeps receiving every new fact about its area until it holds many topics and runs to hundreds of lines. An agent that needs one of those topics must load all of them. The pattern was applied to the linkers and stopped one level too early. Split it: the file becomes a folder with a linker or a short main file, and each topic that is needed by itself gets its own file. Keep together what is always read together, and leave a short doc alone; the `file-tree-optimization` skill says when a split does not pay.
+
 ## Vague link descriptions
 
 "See the architecture doc" is not a description, it is an invitation to open the file. The reader needs to know what kinds of tasks or questions belong behind the link before clicking. Bad labels make a well-organized doc tree worse than a flat one, because the cost of routing rises without the benefit of skipping irrelevant material.
@@ -28,7 +32,15 @@ Linkers rot when docs are added, renamed, or moved without updating the linker. 
 
 ## Readme that becomes the doc
 
-A pointer `readme.md` in the code tree that collects steps, commands, measurements or decision history because it sits next to the files. It then competes with the docs tree, no linker routes to it, and it drifts from the doc that owns the topic until the two disagree. A pointer is an H1 and three to five lines of links: move the content into the docs tree, where a linker can route to it, and leave the pointer behind. The twin failure is a pointer whose target has moved. A change that moves or renames a doc fixes the pointers to it in the same change, like a linker.
+A pointer `readme.md` in the code tree that collects steps, commands, measurements or decision history because it sits next to the files. It then competes with the docs tree, no linker routes to it, and it drifts from the doc that owns the topic until the two disagree. A pointer is an H1 and three to five lines of links ([Pointer readme](../Structure/pointer_Readme.md)): move the content into the docs tree, where a linker can route to it, and leave the pointer behind. The twin failure is a pointer whose target has moved. A change that moves or renames a doc fixes the pointers to it in the same change, like a linker.
+
+## Voice rules without a home
+
+Rules about how the project writes (a word it never uses, how it addresses the reader, how a language is spelled) scattered over architecture docs, decisions and code comments, or a second voice doc beside `Brand/Voice/voice.md`. A writer then finds one rule and misses the others. The main voice file owns the rules for every text, a topic file in `Voice/` owns one topic, and everything else links there. See [Voice convention](../Structure/voice_Convention.md).
+
+## The same fact in two repositories
+
+In a project of several repositories, a fact about a shared boundary (an API, a wording, a file format) written out in both, or written in the one that only uses it. The copies drift, and an agent in one repository changes its side without knowing the other exists. The owner named in `Descr/responsibility.md` writes the fact; the other side keeps one sentence and a pointer by shortcut name, and both list the connection. See [Several repositories](../Structure/several_Repos.md).
 
 ## Duplicate content
 

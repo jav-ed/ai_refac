@@ -115,5 +115,5 @@ Likewise, root manifests, framework routes, generated outputs, vendored trees, a
 ## Related guidance
 
 - [Grouping and names](grouping.md): consolidate prefixes, review crowded or single-file folders, and remove nesting that adds no meaning.
-- [Coding conventions](../../coding/SKILL.md): one responsibility per file, the code-line limit, comments, and established naming styles.
+- The `coding` skill: one responsibility per file, the code-line limit, comments, and established naming styles.
 - [Everyday workflow](../SKILL.md): turn source evidence into a scoped proposal, then use Refac and verify the authorized changes.

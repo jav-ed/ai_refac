@@ -1,6 +1,6 @@
 ---
 name: web-comp-tools
-description: "Home of the shared web tools that static-site pipelines call: Compressor (.br, .gz and .zst files), Og_Image (social cards), Index_Now (IndexNow notifications) and Web_Audit (accessibility audit), with where each one lives, how to run it and which pipeline step uses it. Use when a task needs to compress a build, generate OG images, notify search engines, audit a built site for accessibility, or find a tool's folder, command or flags."
+description: "Home of the shared web tools that static-site pipelines call: Compressor (.br, .gz and .zst files), Og_Image (social cards), Index_Now (IndexNow notifications) and Web_Audit (accessibility audit), plus the general rules for the search of a static site (Meilisearch or Pagefind), with where each one lives, how to run it and which pipeline step uses it. Use when a task needs to compress a build, generate OG images, notify search engines, audit a built site for accessibility, give a static site search, or find a tool's folder, command or flags."
 ---
 
 # web-comp-tools
@@ -38,6 +38,7 @@ Check what is installed with `command -v audit indexnow compressor`, or run the 
 | One social card for a small site | no tool: an HTML card rendered once | [One card](Og_Image/Single_Card/single_Card.md) |
 | Precompress the build | Compressor, after every file that goes into the build exists | [Compressor](Compressor/compressor.md) |
 | Tell search engines about changed pages after a deploy | Index_Now, needs a sitemap | [Index_Now](Index_Now/index_Now.md) |
+| Search inside the built site | Meilisearch (a server the host runs) unless Pagefind is asked for; no repository, so no home name | [Search](Search/search.md) |
 | Install, build, check, deploy, roll back, trigger | the `ci-cd` skill | |
 
 ## Common case
@@ -62,4 +63,5 @@ A pipeline never runs these by hand: its steps call them with the values of its 
 - [Per-page cards, what every site does](Og_Image/Per_Page_Cards/site_Checklist.md): the rules that hold on any stack (generated and never committed, one name rule, no fallback card, display copy, WebP, head tags, verify), the seven parts every site needs, and the three layers of knowledge (this skill, the stack skill, the site's own `og_Cards.md`). Open it when adding cards to a site or reviewing a site's cards. [Site page template](Og_Image/Per_Page_Cards/site_Page_Template.md): the skeleton of the page each site keeps about its own cards.
 - [One card for the whole site](Og_Image/Single_Card/single_Card.md): the no-tool method for a small site: an HTML card rendered once and committed, with its two copyable files in the same folder.
 - [Index_Now](Index_Now/index_Now.md): when IndexNow is worth adding, prerequisites (sitemap, retained releases, ownership key), the five subcommands, and what the binary does when something is wrong. The deploy adapter (variables, bootstrap state, recovery) is in the `ci-cd` skill.
+- [Search](Search/search.md): the general rules for the search of a static site on any stack: Meilisearch unless the user explicitly asks for Pagefind or the host has none (decided 2026-11-04), and a comparison of the two. The stack skill (`fuma` for a Fumadocs site) holds the wiring. [Meilisearch](Search/meilisearch.md): the server side, the two keys, the public route and its checks, why the index is rebuilt in full, and how typos behave. Open them when a site gets search, or when the server or a key must be set up.
 - [Web_Audit](Web_Audit/web_Audit.md): running the axe-core audit in `dist` or `dev` mode, WCAG levels, the exit-code threshold, and reading a saved report.

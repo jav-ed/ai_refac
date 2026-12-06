@@ -14,7 +14,7 @@ skillmirror sync coding -y             # push without asking
 
 `promote` takes the project's current `.agents/skills/<name>` and makes it the vault's. It never merges: the vault folder is removed first, so a page the edit deleted does not linger behind a partial copy. `--all` promotes every skill the project has changed, in one pass. Without `--project`, it uses the project around the current folder.
 
-`sync` only ever updates a skill a project *already has*; it will not install one somewhere new. Scope it with a skill name, `--group <vault-folder>`, or `--profile <name>` from `<vault>/config.yaml`; `--project` limits it to one project. `--check` writes nothing and exits 1 when something differs, for a CI-style gate.
+`sync` only ever updates a skill a project *already has*; it will not install one somewhere new. It leaves the copied files uncommitted in each project, and the agent never commits or pushes them there (only the vault and the project it works in; see [Shipping a change](../SKILL.md#shipping-a-change)). Scope it with a skill name, `--group <vault-folder>`, or `--profile <name>` from `<vault>/config.yaml`; `--project` limits it to one project. `--check` writes nothing and exits 1 when something differs, for a CI-style gate.
 
 ## Bringing a skill into the vault for the first time
 
@@ -52,4 +52,4 @@ skillmirror push --dry-run
 skillmirror mandatory
 ```
 
-`push` installs the vault's mandatory skills into every project that has a skills directory; it is how a newly-added mandatory skill reaches projects that predate it, separate from `sync`'s per-skill updates. `skillmirror mandatory` shows or changes which skills `push` installs everywhere.
+`push` installs the vault's mandatory skills into every project that has a skills directory, uncommitted, and the agent leaves them uncommitted there, as with `sync`; it is how a newly-added mandatory skill reaches projects that predate it, separate from `sync`'s per-skill updates. `skillmirror mandatory` shows or changes which skills `push` installs everywhere.

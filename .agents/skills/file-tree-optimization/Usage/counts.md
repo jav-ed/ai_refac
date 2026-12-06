@@ -17,7 +17,7 @@ That is useful for understanding a source area's size and languages, but exclude
 For exact structural counts, run the bundled counter from the repository root, replacing `src` with the relevant directory:
 
 ```bash
-python3 .agents/skills/file-tree-optimization/Code/count_Tree.py src --recursive
+python3 <skill-path>/Code/count_Tree.py src --recursive
 ```
 
 Omit `--recursive` for direct children only. The helper requires Python 3 and, by default, a Git working tree. The output reports:
@@ -27,7 +27,7 @@ Omit `--recursive` for direct children only. The helper requires Python 3 and, b
 - Filter settings: hidden entries are omitted unless `--all` is supplied; `.git` metadata is always excluded. Git ignore patterns apply to entries, including tracked paths that match those patterns, using `git check-ignore --no-index`. Use `--include-ignored` for explicit unfiltered counts or for a directory outside Git.
 - Symlinks are counted separately and their targets are not traversed. Empty visible folders count too. No files are moved or renamed, and counts do not decide the correct grouping.
 
-The helper uses filesystem types and NUL-delimited Git paths, so spaces and newlines in names do not distort the count. Filesystem or Git failures exit nonzero with an explicit error and no partial JSON result. Match its hidden/ignored scope to the eza view before comparing them. Resolve the script from this skill's location if it is installed outside `.agents/skills`.
+The helper uses filesystem types and NUL-delimited Git paths, so spaces and newlines in names do not distort the count. Filesystem or Git failures exit nonzero with an explicit error and no partial JSON result. Match its hidden/ignored scope to the eza view before comparing them. `<skill-path>` is the folder this skill is installed in.
 
 Avoid deriving structural counts by parsing eza's rendered tree. In 0.23.5, combining `--only-files` and `--no-symlinks` also returned directories and links in a verified fixture, although each flag worked individually. The companion counter makes entry types and filtering explicit.
 

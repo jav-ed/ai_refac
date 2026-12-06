@@ -1,0 +1,42 @@
+# The lines every repository's .gitignore holds, whatever its stack. Why each group is here: the doc-start skill,
+# Tooling/gitignore.md. bootstrap.sh copies this file below the first blank line into a new .gitignore.
+
+# doc-start folders at the repository root: third-party clones and disposable agent output. Root only, so a
+# nested folder of the same name (a tool's own Scratch/ in the code) stays tracked.
+/Repos/
+/Scratch/
+
+# Secrets: local environment files. The documented example stays tracked (the re-include comes after its rule).
+.env
+.env.*
+!.env.example
+
+# Files a script rebuilds from tracked sources, wherever the folder sits.
+Generated/
+
+# Python: byte-code and tool caches, virtual environments, package metadata.
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Rust (Cargo) and Maven build output.
+target/
+
+# Node packages.
+node_modules/
+
+# Agent tools: per-machine working folders, and the program the impeccable skill downloads into its skill folder.
+.impeccable/
+.playwright*
+.hyperframes/
+**/skills/impeccable/scripts/bin/
+
+# Operating-system and editor leftovers.
+.DS_Store
+Thumbs.db
+*.swp
+*~

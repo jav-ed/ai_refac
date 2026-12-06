@@ -1,6 +1,6 @@
 ---
 name: skill-writer
-description: Create new agent skills using a navigation-first, domain-shaped structure. SKILL.md gives the agent orientation and common-case usage inline, then routes to purpose folders or references for the long tail. Use when the user wants to create, write, or build a new skill.
+description: "Creates and revises agent skills using a navigation-first, domain-shaped structure: SKILL.md gives the agent orientation and common-case usage inline, then routes to purpose folders or references for the long tail. Use when the user wants to create, write or build a new skill, or to change, review or ship an existing one."
 ---
 
 # skill-writer
@@ -16,6 +16,8 @@ An agent works best when it can quickly tell what in its context is relevant to 
 3. Route the long tail through clearly-labeled links, so the agent can decide what to load without opening the file. For a tool, name the command that lists the rest (`--help`, `just --list`) instead of copying its whole catalog.
 
 The load-bearing piece is the labels, not the file split. A flat doc with sharp labels beats a deeply nested doc with murky ones every time.
+
+The method is not special to skills. The `file-tree-optimization` skill owns it in general: why a short overview with labelled links beats one long file even when nested, where else it applies (folders, docs, code, tools, notes, reports) and when a split does not pay. This skill applies it to skills, and the `doc-start` skill applies it to a project's docs.
 
 ## Skill structure
 
@@ -77,8 +79,9 @@ The detail page must reciprocate: open by saying it is developer background, nam
 A skill is copied into many repositories and read by an agent that knows nothing about the one it was written in. Test every link, command and path: does it still work after the folder is copied into an unrelated repository?
 
 - No links or paths into one repository's docs, scripts or recipes, and no instruction to run a recipe only one repository defines (`just some-recipe`). Put the policy, the commands and the verification steps inside the skill.
-- Machine facts may stay (hostnames, `/usr/local/bin`, device keys). Repository facts may not (folder layout, recipe names, project and customer names): those belong in that repository's docs.
-- Name other skills ("the `coding` skill"), do not path-link them, and keep the common case completable without opening one. A pointer to a convention of the current project (`Project_Manag/Docs/doc_Start.md`) is fine.
+- Paths are relative, never absolute. A link is relative to the file that holds it; a command or file path is relative to the skill folder or to the project root, and the skill says which. An absolute path (`/home/...`, `~/...`) appears only when the user explicitly asks for one: a skill is portable and must not know where it is installed.
+- Machine facts (a hostname, a device key) may stay when the skill is about that machine. Repository facts may not (folder layout, recipe names, project and customer names): those belong in that repository's docs.
+- Another skill is always named, never linked: "the `file-tree-optimization` skill". No path, no `../` link, no assumption about where it is installed; the agent knows skills by name. Keep the common case completable without opening one. A pointer to a convention of the current project (`Project_Manag/Docs/doc_Start.md`, relative to the repository root) is fine.
 - Examples use neutral names (`my-service`).
 
 ## Shipping a change
@@ -88,20 +91,17 @@ A skill lives in a vault, a git-tracked folder separate from any project, that `
 1. **Edit the project's own installed copy first.** Try the change where it is actually read, and get it approved there before anything leaves that project.
 2. **Replace the vault's copy completely, never merge into it.** `skillmirror promote <skill-name>` removes the vault's existing folder and puts the project's in its place (kept as a backup, staged in git, never committed). Copying only the changed files over the top leaves behind whatever the edit deleted or renamed: a page the new structure no longer links to would keep sitting in the vault, and then in every project the next sync reaches.
 3. **Push it out.** `skillmirror sync <skill-name>` updates every other project that already has the skill; it never adds the skill somewhere new. `promote --sync` does both steps together, asking again before the sync runs.
+4. **Commit only two places: the vault and the project you work in.** `sync` and `push` write files into other projects and leave them uncommitted, and they stay that way: never `git add`, commit or push in another project, even when a request says "commit and push". "Push the skill to all repos" means `skillmirror push` or `sync`, never `git push`: a git push to another project can start its CI (Woodpecker runs on every push to `main`) and deploy work its owner has not checked. Those repositories belong to their own owners and sessions. Commit one only when the user names it and asks for that commit; when unsure, ask.
 
-A brand-new skill starts with `skillmirror new <name>` (a template, staged in git) or `skillmirror adopt <name> --from <project>` (a skill a project already wrote, brought into the vault for the first time). `skillmirror init <dir> [skills...]` creates a new project with the vault's mandatory skills plus a chosen selection. `skillmirror diff` and `skillmirror status` preview what a sync would change before anything changes. The full command reference is in [Shipping skills with skillmirror](References/skillmirror.md).
+A brand-new skill, a new project and the read-only previews of what a sync would change have their own commands. The full command reference is in [Shipping skills with skillmirror](References/skillmirror.md).
 
 ## Skills that need project customization
 
-Some subjects vary per project: a design or quality bar, a product's voice, a content structure, a cost or benefit bar. Their skill gives the general guideline, and the repository's own rules must be able to win without anyone editing the skill, because a sync overwrites every project's copy. Such a skill names, on the page that carries the overridable guidance (SKILL.md itself, or the one sub-page that owns the topic), one exact path where a repository's override would live. Choose that path to fit the skill's own subject and how a project installing it already organizes its own docs, never a fixed `Decisions/<Skill_Name>/linker_<Skill_Name>.md` convention applied regardless of fit: a testing page reuses whatever folder a project already uses for tooling docs; a design or voice skill more often fits under a project's `Decisions/`, where approved product choices already live.
+Some subjects vary per project: a design or quality bar, a product's voice, a content structure, a cost or benefit bar. Their skill gives the general guideline, and the repository's own rules must be able to win without anyone editing the skill, because a sync overwrites every project's copy.
 
-State the whole mechanism in one paragraph, wherever the path is named: the exact path; open it before relying on the skill's guidance for that topic; what it names overrides the skill where it speaks, and the skill applies where the document is silent; and, stated plainly rather than left implicit, that the path or file not existing means nothing is overridden, not an error and not a reason to search further.
+Such a skill names one exact path, relative to the repository root, where a repository's override would live, and states the mechanism in one paragraph where the path is named: open it before relying on the skill for that topic; what it says wins, and the skill applies where it is silent; a missing file means nothing is overridden. It also says how firmly each piece of guidance holds (a contract, a default or a starting point), because guidance that is not labelled is read as a rule.
 
-A skill whose overridable facts are scattered across many of its own pages still names only one path, at the skill level, in SKILL.md; the document living there may be an index with one section per skill folder, since that is real content the project owns, not mechanism to explain. A skill with a single overridable fact confined to one page names its path inline, on that page, in a sentence or two. Neither case needs a dedicated page whose only job is to explain how the mechanism works. Only when customising can break an agreement between files (a name two scripts share, a number two stylesheets repeat) does the skill also carry a `Repository/what_Must_Hold.md`: real content (a table of contracts), not mechanism explanation, so it keeps its own page.
-
-Say how firmly each piece of guidance holds, so a project knows what it may adapt: a *contract* (two files must agree, change both or neither), a *default* (follow it unless the project has a reason, and say why) or a *starting point* (a suggestion to adapt freely, with no record needed). Design, wording, values and motion are starting points; do not guide them harder than the skill can justify. Guidance that is not labelled is read as a rule, and projects then stop adapting it.
-
-A skill that only documents a tool, a command or a fixed procedure does not need this. The test, the paragraph to write, and worked examples at both scales, are in [Repository overrides](References/repository_Overrides.md).
+A skill that only documents a tool, a command or a fixed procedure does not need this. How to choose the path, the two scales (one fact on one page, or facts spread over many pages), `Repository/what_Must_Hold.md` and worked examples are in [Repository overrides](References/repository_Overrides.md).
 
 ## SKILL.md shape
 
@@ -149,7 +149,7 @@ Before declaring the skill done:
 - `References/` is absent unless there is real miscellaneous long-tail material.
 - Each linked reference or domain file follows the same orientation + common case + links pattern. No linked file is a dump.
 - Operator pages contain normal usage without requiring developer internals; contextual maintainer material lives under singular `Detail/` with explicit read/skip labels in both directions.
-- Independent: the common case still works after the folder is copied into an unrelated repository.
+- Independent: the common case still works after the folder is copied into an unrelated repository; every path is relative and every other skill is named, not linked.
 - If the subject varies per project (design, voice, structure, a cost or benefit bar), the page that carries the overridable guidance names one exact path, chosen to fit the skill, with the full mechanism in one paragraph; if it only documents a tool or a fixed procedure, it names none. Guidance that is only a suggestion is labelled a starting point.
 - Self-test: if the agent only reads SKILL.md, can it do the common case end-to-end?
 

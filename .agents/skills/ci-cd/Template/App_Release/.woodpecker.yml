@@ -1,0 +1,51 @@
+# App release: check, build, package and install one application on a host
+# from the local Woodpecker backend. Contract: App_Release/release_Contract.md
+# of the ci-cd skill.
+#
+# POLICY: run the existing working directory. CI never clones, fetches, pulls,
+# checks out, resets, cleans or stashes, and never requires a clean tree. It
+# uses the tools already on the runner and never installs one.
+
+skip_clone: true
+
+when:
+  - event: push
+    branch: main
+
+variables:
+  - &base_step
+    image: bash
+    environment:
+      # The real checkout on the agent host: Woodpecker starts in a temporary workspace.
+      CI_REPO_PATH: __SET_ABSOLUTE_REPO_PATH__
+
+steps:
+  - name: 00_Preflight
+    <<: *base_step
+    commands:
+      - $CI_REPO_PATH/Code/CI_CD/Steps/00_Preflight.sh
+
+  - name: 01_Quality
+    <<: *base_step
+    commands:
+      - $CI_REPO_PATH/Code/CI_CD/Steps/01_Quality.sh
+
+  - name: 02_Build
+    <<: *base_step
+    commands:
+      - $CI_REPO_PATH/Code/CI_CD/Steps/02_Build.sh
+
+  - name: 03_Package
+    <<: *base_step
+    commands:
+      - $CI_REPO_PATH/Code/CI_CD/Steps/03_Package.sh
+
+  - name: 04_Deploy
+    <<: *base_step
+    commands:
+      - $CI_REPO_PATH/Code/CI_CD/Steps/04_Deploy.sh
+
+  - name: 05_Verify
+    <<: *base_step
+    commands:
+      - $CI_REPO_PATH/Code/CI_CD/Steps/05_Verify.sh

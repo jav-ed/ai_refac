@@ -1,6 +1,6 @@
 # Architecture
 
-How the pipeline works and why it is shaped this way. Read once to understand the assumptions; refer back when something feels wrong. The static-site path remains the default; compiled Rust utilities use the same ownership boundaries with different step scripts.
+How the pipeline works and why it is shaped this way. Read once to understand the assumptions; refer back when something feels wrong. The static-site path remains the default; compiled Rust utilities and application releases (Rust service, Bun app, see [App release](../App_Release/linker_App_Release.md)) use the same ownership boundaries with different step scripts.
 
 ## Contents
 

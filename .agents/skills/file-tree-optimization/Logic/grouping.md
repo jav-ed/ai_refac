@@ -140,5 +140,5 @@ The shared purpose is visible once, and each file tells the developer which form
 
 - [Ownership and boundaries](ownership.md): choose the right home, keep complete subjects together, and separate shared core or different lifecycles before regrouping.
 - [Exact structural counts](../Usage/counts.md): inspect each folder's direct files and subfolders with explicit hidden and ignored-path scope.
-- [Coding conventions](../../coding/SKILL.md): established naming styles, the code-line limit, and comment preservation.
+- The `coding` skill: established naming styles, the code-line limit, and comment preservation.
 - [Everyday workflow](../SKILL.md): inspect, present a before/after proposal, execute authorized moves, and verify the result.
