@@ -4,7 +4,7 @@
 
 This repo is a CLI-first refactoring tool. Its job is to move files and update affected references so projects stay consistent after structural changes, and to rename symbols (variables, parameters, functions, methods, fields, types) with every reference in TypeScript/JavaScript, Kotlin, Go, Rust, Python, and Dart. The current runtime surface is the `refac` CLI, and the implementation uses language-specific backends for TypeScript/JavaScript, Python, Markdown, Rust, Go, Dart, and Kotlin (JVM and Android).
 
-Why this project exists: we open-source some of our tools to give people real value. `refac` is one of them, and it doubles as proof of how we work: a tool that does one job completely (a move or a rename that leaves the whole project consistent, or changes nothing and says why) is what we would build for a customer, too.
+Why this project exists: we share some of our tools with their source to give people real value (under ISL-C 1.2, see `LICENSE`). `refac` is one of them, and it doubles as proof of how we work: a tool that does one job completely (a move or a rename that leaves the whole project consistent, or changes nothing and says why) is what we would build for a customer, too.
 
 Operational decision: `scripts/install.sh` builds the release binary, links it as `~/.local/bin/refac`, and checks that the `refac` on the PATH is that build and comes from the checked-out commit. The link keeps the command stable while letting rebuilt binaries take effect without any reinstall step.
 

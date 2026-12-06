@@ -414,4 +414,4 @@ Issues and pull requests are welcome. There is no formal contribution guide yet,
 
 ## License
 
-Hippocratic License HL3, see [LICENSE](LICENSE).
+The whole repository is under the Islamic Software License, Copyleft (ISL-C), version 1.2: [LICENSE](LICENSE). Changed versions that are passed on stay under ISL-C with their source, and its ethical restrictions bind every copy. It is source-available, not open source in the OSI sense.
