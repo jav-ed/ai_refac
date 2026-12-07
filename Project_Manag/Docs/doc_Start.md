@@ -2,7 +2,7 @@
 
 *This `doc_Start.md` is the docs entry point, structured so an agent can quickly decide what to read and what to skip. It opens with a short summary of the repo and key entry-point files, then routes to each topic area through labeled links. Open a linker only when the task calls for it; the labels are written to make that decision possible without clicking.*
 
-This repo is a CLI-first refactoring tool. Its job is to move files and update affected references so projects stay consistent after structural changes, and to rename symbols (variables, parameters, functions, methods, fields, types) with every reference in TypeScript/JavaScript, Kotlin, Go, Rust, Python, and Dart. The current runtime surface is the `refac` CLI, and the implementation uses language-specific backends for TypeScript/JavaScript, Python, Markdown, Rust, Go, Dart, and Kotlin (JVM and Android).
+This repository owns the refac project's CLI and tooling alongside `Refac_Docs`, which publishes the public documentation. Its job is to move files and update affected references so projects stay consistent after structural changes, and to rename symbols (variables, parameters, functions, methods, fields, types) with every reference in TypeScript/JavaScript, Kotlin, Go, Rust, Python, and Dart. The current runtime surface is the `refac` CLI, and the implementation uses language-specific backends for TypeScript/JavaScript, Python, Markdown, Rust, Go, Dart, and Kotlin (JVM and Android).
 
 Why this project exists: we share some of our tools with their source to give people real value (under ISL-C 1.2, see `LICENSE`). `refac` is one of them, and it doubles as proof of how we work: a tool that does one job completely (a move or a rename that leaves the whole project consistent, or changes nothing and says why) is what we would build for a customer, too.
 
@@ -18,6 +18,7 @@ Language servers are never left running: a command starts the server it needs, u
 
 ## Docs
 
+- [Responsibility](Descr/responsibility.md). What the CLI repository owns and where behavior, releases, the skill, artwork, and the license connect to the public site.
 - [Capabilities & Language Support](Descr/abilties.md): supported languages and engines, the limits of each backend, directory moves (TypeScript and Kotlin), symbol rename (six languages), Dart package URI behaviour, and the JSON output schema.
 - [TypeScript / JS](Features/TypeScript/linker_TypeScript.md): file and directory moves (Oxc parsing, TypeScript resolution, rollback, memory limits, aliases) and `refac rename` for symbols (TypeScript 7 native engine, in-memory verification, hard-fail rules, the legacy `baseUrl` limit).
 - [Kotlin / Android](Features/Kotlin/linker_Kotlin.md): file and package moves, `refac rename` for symbols, and the Android layer (manifest and layout XML, `R` and `BuildConfig`) on top of the JetBrains Kotlin language server; what is refused, what is reported, and where each part of the code lives.
