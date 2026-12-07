@@ -7,7 +7,7 @@ mod render;
 
 use super::handshake::{StartCheck, start_check};
 use super::locate::{Attempt, Located, locate};
-use super::{Requirement, Server, all, for_language};
+use super::{Requirement, Server, TypeScriptEngine, all, for_language};
 use anyhow::Result;
 use std::path::{Path, PathBuf};
 
@@ -70,8 +70,19 @@ fn report(server: &'static Server, project: &Path) -> Report {
 }
 
 /// One line per language: no server is started.
-pub fn doctor_all(project: &Path) -> Vec<Report> {
-    all().iter().map(|server| report(server, project)).collect()
+pub fn doctor_all(project: &Path) -> Result<Vec<Report>> {
+    let typescript = TypeScriptEngine::selected()?.server();
+    Ok(all()
+        .iter()
+        .map(|&server| {
+            let server = if server.languages == typescript.languages {
+                typescript
+            } else {
+                server
+            };
+            report(server, project)
+        })
+        .collect())
 }
 
 /// The details for one language, including a start-and-stop of the server.

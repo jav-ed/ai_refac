@@ -16,6 +16,7 @@ use crate::drivers::lsp::client::Server as Profile;
 use anyhow::{Result, bail};
 use std::path::{Path, PathBuf};
 
+pub(crate) use catalog::TypeScriptEngine;
 pub use catalog::{KOTLIN_SETUP_GUIDE, all, for_language};
 pub use doctor::{
     Report, Status, doctor_all, doctor_one, render_json, render_one, render_overview,
@@ -43,6 +44,17 @@ pub struct Server {
     pub install: &'static [&'static str],
 }
 
+impl Server {
+    fn doctor_command(&self) -> String {
+        let selector = if std::ptr::eq(self, TypeScriptEngine::Tsrs.server()) {
+            "REFAC_TS_ENGINE=tsrs "
+        } else {
+            ""
+        };
+        format!("{selector}refac doctor {}", self.languages[0])
+    }
+}
+
 pub enum Find {
     /// An executable on PATH, or in folders where installers put it.
     Executable {
@@ -62,7 +74,10 @@ pub enum Find {
     },
     /// Shipped with refac and installed by it on first use (the TypeScript
     /// engine); there is nothing to search.
-    Bundled { check: fn() -> Vec<Attempt> },
+    Bundled {
+        check: fn() -> Vec<Attempt>,
+        version: &'static str,
+    },
 }
 
 /// One executable name to look for and how to prove it runs.

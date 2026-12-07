@@ -26,7 +26,7 @@ The corpus included the tree trial, both TypeScript fixtures, a reconstructed ve
 
 The same LSP client opened an anchor, sent `textDocument/rename` or `workspace/willRenameFiles`, and recorded the complete reply. It negotiated UTF-8 positions and honored UTF-16 from servers that used it. It rejected overlapping edits and edits outside the disposable project before writing. File moves were made after applying the returned text edits. The audit checked paths and reference text, diffed source bytes, and replayed the independent TypeScript compiler. Correctness requires the expected files and references to follow and no new compiler errors. A clean compiler exit alone cannot detect changes in binding or public names.
 
-Wall time and peak resident memory were measured from process start until exit on a 12-thread i5-1235U Linux machine with 31 GiB RAM. Each invocation used a fresh project copy and fresh process, with filesystem cache warm. Linux `wait4` reports the highest RSS of a waited process. For the final tsz timeouts, the probe sampled the live process tree's highest kernel RSS watermark before killing it. LSP rows include the Python client and writing the result. Refac CLI rows include its preflight and verification. Copying, independent verification and networking were outside the timed interval.
+Wall time and peak resident memory were measured from process start until exit on the owner's everyday Linux work machine, a 12-thread i5-1235U with 31 GiB RAM. Other workers, builds and apps were active. The measurements show direction and vary with the machine's load. Each invocation used a fresh project copy and fresh process, with filesystem cache warm. Linux `wait4` reports the highest RSS of a waited process. For the final tsz timeouts, the probe sampled the live process tree's highest kernel RSS watermark before killing it. LSP rows include the Python client and writing the result. Refac CLI rows include its preflight and verification. Copying, independent verification and networking were outside the timed interval.
 
 ## Symbol renames
 
@@ -132,3 +132,34 @@ done
 ```
 
 The raw LSP commands are `tsrs --lsp --stdio`, `tsc --lsp --stdio`, `tsz-lsp` and `tsc-rs --lsp`. Send `initialize` with the project URI, `initialized`, and `textDocument/didOpen` for the anchor, then send the requested refactor. The probe sends the content-mapper registration before opening the anchor. To reproduce the batch conflict, send the two file-rename pairs in the same `workspace/willRenameFiles` request, including both folder moves from `fixture_batch_move`. To reproduce the scope miss, compare `router_member` to `router_flat_member`.
+
+## Result of the trial
+
+Refac now selects the pinned Rust engine with `REFAC_TS_ENGINE=tsrs`. The current Go server remains the default. The opt-in changes which executable supplies edits and references. Preflight, in-memory proof, the MDX guard, batch rollback and writing all run through the same code. The tests ran the same 35 TypeScript and Astro rename cases on each engine, including invalid selection and missing or wrong tsrs versions.
+
+### Release measurements
+
+Measured on 2026-12-07 on the owner's everyday Linux work machine, an Intel Core i5-1235U with 12 logical CPUs and 31 GiB RAM. Other workers, builds and apps were active. Treat the results as directional. Each row has three fresh processes on separate project copies, alternating which engine runs first. The table shows medians and sample ranges. The measurement covers the end-to-end release CLI, including preflight and mapper startup. It samples summed process-tree RSS every 20 ms, including mapper children. Filesystem copy and the independent compiler check are outside the timed interval.
+
+| Workload | Engine | Time, s | Peak process-tree RSS, MiB |
+|---|---|---:|---:|
+| TanStack Router, 2,071 files, one config | Go 7.1.0-beta | 3.17 (3.16–3.69) | 362 (358–364) |
+| TanStack Router, same request | tsrs 7.1.0-rc.1 | 1.49 (1.47–1.62) | 341 (335–346) |
+| Real Zetun site, 290 Astro components, `--astro` | Go 7.1.0-beta | 3.93 (3.80–4.00) | 612 (609–665) |
+| Real Zetun site, same request | tsrs 7.1.0-rc.1 | 2.60 (2.46–2.67) | 585 (564–592) |
+
+Both engines produced byte-identical results in all six samples per workload. The TanStack change renamed `RouterCore.invalidate` in 218 places across 31 files. The Zetun change renamed `get_Localized_Link_Attributes` in 57 places across 25 files, including 24 `.astro` files. Independent TypeScript 7.1.1-rc checks found no new diagnostics on either output. The TanStack snapshot lacked external dependencies. The site's starting snapshot had three diagnostics for virtual Expressive Code modules. The real site build was outside this trial.
+
+Median elapsed time fell about 53% on TanStack and 34% on Zetun. Median process-tree memory fell about 6% and 4%, respectively. Those are modest memory changes for these renames. This compares the two versions Refac ships, including their different TypeScript revisions. The matched-revision experiment above provides a separate port comparison.
+
+### Default engine decision
+
+Keep `tsrs` opt-in. Before making it the default, repeat the comparison on dependency-complete projects with nested configs, check that the server reaches the same callers as the compiler, and verify mapper and package behavior on the supported platforms. The 223-diagnostic nested-config case from the earlier study applies to both engines. In trace mode, the pinned Rust server rejects the shared client's null shutdown parameters. The client closes its input and reaps it. Removing that protocol warning belongs in the shared LSP transport.
+
+```bash
+REFAC_TS_ENGINE=go cargo test --test typescript rename -- --test-threads=2
+REFAC_TS_ENGINE=tsrs cargo test --test typescript rename -- --test-threads=2
+REFAC_TS_ENGINE=tsrs refac doctor typescript
+```
+
+The trial harness is `Scratch/Codex_Workers/Codex_2/Trial_2/measure.py`. It reads the saved `router_flat` and `zetun` seeds and runs the snapshot at `Trial_2/refac-release`. Pass a fresh output directory name to repeat the run. The sample JSON records the exact arguments, edit counts and per-run timing and memory.

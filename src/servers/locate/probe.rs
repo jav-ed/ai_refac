@@ -55,7 +55,7 @@ pub(super) fn probe(
     Ok(said.lines().next().unwrap_or("").to_string())
 }
 
-pub(super) fn run_with_timeout(
+pub(in crate::servers) fn run_with_timeout(
     command: &mut Command,
     timeout: Duration,
 ) -> std::io::Result<std::process::Output> {
