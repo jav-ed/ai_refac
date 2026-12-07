@@ -104,7 +104,7 @@ Language is detected by file extension (`.ts`, `.tsx`, `.js`, `.jsx`, `.mts`, `.
 
 ## Install
 
-**Requires Rust 1.99+ (edition 2024).** The repository pins Rust 1.99.0, rustfmt, and rust-analyzer in `rust-toolchain.toml`. Install via [rustup](https://rustup.rs) if needed.
+**Requires Rust 1.100+ (edition 2024).** The repository pins Rust 1.100.1, rustfmt, and rust-analyzer in `rust-toolchain.toml`. Install via [rustup](https://rustup.rs) if needed.
 
 ```bash
 git clone https://github.com/jav-ed/ai_refac.git
@@ -339,7 +339,7 @@ These are not edge cases. Read them before deciding whether this tool is right f
 **TypeScript symbol rename**
 - Only usages in projects the engine loads are renamed: keep every caller in the package's tsconfig and search for the old name afterwards.
 - The tsconfig must be accepted by TypeScript 7. `baseUrl` and `moduleResolution: node10` are rejected with the engine's diagnostic. File moves are not affected.
-- The engine is the TypeScript 7.1 beta; check now and then whether a newer version is out.
+- The default engine is the TypeScript 7.1 release candidate (Go); `REFAC_TS_ENGINE=tsrs` selects the Rust port tsrs. Check now and then whether a newer version is out.
 - It does not read `.astro` or `.mdx` files. A rename that those files would not follow is refused and the files are listed. `--astro` (or `REFAC_ASTRO=1`) lets the engine run the project's Astro content mapper (`@astrojs/ts-content-mapper`, listed in the tsconfig as `contentMappers`; needs Node.js), after which `.astro` files are renamed too. `.mdx` files stay out of reach and still stop the rename.
 - A name that clashes with or shadows another symbol is refused, and an ambiguous name asks for `--line`.
 
@@ -367,7 +367,7 @@ Install only the tools of the languages you move or rename in. A project in Rust
 | Kotlin / Android | JetBrains Kotlin language server (`REFAC_KOTLIN_SERVER`), JDK 17+, a Gradle project; `ANDROID_HOME` for Android | [Kotlin server setup](Project_Manag/Docs/Setup/kotlin_Server.md) |
 | Markdown | none | n/a |
 
-`refac doctor <language>` prints these steps for the machine it runs on and proves the server starts. No specific minimum version is enforced for external language tools, but use recent releases. This checkout pins rust-analyzer 1.99.0 for ordinary Rust file renames and locks the embedded rust-analyzer crates in Cargo.
+`refac doctor <language>` prints these steps for the machine it runs on and proves the server starts. No specific minimum version is enforced for external language tools, but use recent releases. This checkout pins rust-analyzer 1.100.1 for ordinary Rust file renames and locks the embedded rust-analyzer crates in Cargo.
 
 ---
 

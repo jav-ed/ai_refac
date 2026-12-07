@@ -25,7 +25,7 @@ TYPESCRIPT / JAVASCRIPT / ASTRO / MDX  (.ts .tsx .js .jsx .mts .cts .mjs .cjs .a
           is refused with the files listed. --astro (REFAC_ASTRO=1) runs the project's Astro content
           mapper (needs Node.js and `contentMappers` in tsconfig.json) so .astro files are renamed
           too; .mdx files still stop the rename.
-  tools   Oxc parser, Astro's compiler, and the TypeScript native language server (7.1 beta). The helper process is held to a RAM
+  tools   Oxc parser, Astro's compiler, and the TypeScript native language server (7.1 RC). The helper process is held to a RAM
           limit of 4096 MiB (REFAC_TYPESCRIPT_MAX_RSS_MB) and 300 seconds.
 
 KOTLIN / ANDROID  (.kt)
