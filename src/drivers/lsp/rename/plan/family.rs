@@ -10,11 +10,9 @@
 //! have another name and are not part of a rename, so only the places that
 //! spell the symbol being renamed join it.
 
-use crate::drivers::lsp::rename::plan::discover::{
-    Reference, file_uri, parse_references, refuse_or,
-};
+use crate::drivers::lsp::rename::plan::discover::{Reference, file_uri, parse_references};
 use crate::drivers::lsp::rename::plan::edits::{Change, FileEdits, parse_changes};
-use crate::drivers::lsp::rename::server::RenameServer;
+use crate::drivers::lsp::rename::server::{RenameServer, refuse_or};
 use crate::drivers::lsp::text::TextIndex;
 use anyhow::{Context, Result, bail};
 use serde_json::{Value, json};

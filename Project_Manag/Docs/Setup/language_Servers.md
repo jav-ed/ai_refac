@@ -55,7 +55,7 @@ A place counts only when the server there runs: refac executes its version comma
 | Python | basedpyright | `REFAC_PYTHON_SERVER` | the project's `.venv/bin` and `venv/bin`, `~/.local/bin` | `pip install basedpyright`, `pipx install basedpyright`, or `uv tool install basedpyright` |
 | Dart | the SDK's `dart language-server` | `REFAC_DART` | `$FLUTTER_ROOT/bin/cache/dart-sdk/bin` | Install the [Dart SDK](https://dart.dev/get-dart) and put its `bin` on `PATH`. Flutter includes its own copy. |
 | Kotlin | JetBrains Kotlin language server | `REFAC_KOTLIN_SERVER` (the unpacked folder) | nowhere | download and checksum, see [Kotlin server setup](kotlin_Server.md) |
-| TypeScript / JavaScript | TypeScript 7 Go server or pinned tsrs | `REFAC_TS_ENGINE=go` or `tsrs` | `scripts/node_modules` | locked Bun install |
+| TypeScript / JavaScript | TypeScript `7.1.1-rc` Go server or `tsrs` `7.1.0-rc.1` | `REFAC_TS_ENGINE=go` or `tsrs` | `scripts/node_modules` | locked Bun install |
 
 The install steps live in one file per server in [`src/servers/catalog/`](../../../src/servers/catalog/); update them there when an installer changes, and `refac doctor` and every error follow.
 

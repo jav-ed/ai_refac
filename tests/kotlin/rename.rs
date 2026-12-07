@@ -267,11 +267,11 @@ async fn a_rename_that_shadows_another_declaration_is_refused_and_changes_nothin
     let message = refused(request(project.path(), HELPER, "undecorate", "decorate")).await;
 
     // The server can detect the clash before refac verifies the planned edits.
+    let server_refusal = message.contains("Cannot rename `undecorate` to `decorate`")
+        && message.contains("Function 'decorate' is already declared in class 'Helper'")
+        && message.contains("Nothing was written for this rename.");
     assert!(
-        message.contains("not faithful")
-            || message.contains(
-                "Cannot rename: Function 'decorate' is already declared in class 'Helper'"
-            ),
+        message.contains("not faithful") || server_refusal,
         "{message}"
     );
     assert_eq!(common::kotlin::snapshot(project.path()), before);

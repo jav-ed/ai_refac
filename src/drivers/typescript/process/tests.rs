@@ -20,7 +20,7 @@ fn assert_reaped(pid_file: &Path) {
         .unwrap()
         .parse::<u32>()
         .unwrap();
-    let mut system = System::new();
+    let mut system = System::new().expect("initialize the process monitor for the reaping check");
     system.refresh_processes(ProcessesToUpdate::Some(&[Pid::from_u32(pid)]), true);
     assert!(
         system.process(Pid::from_u32(pid)).is_none(),

@@ -88,7 +88,7 @@ The engine starts with `runExternalCode`, tells the server that `.astro` is hand
 
 ### Versions
 
-The rename engine is the **TypeScript 7.1 beta** (`typescript-native`, an exact version in `scripts/package.json`) and the content mapper is 0.2.0. Both are young. Check now and then whether newer versions are out (`npm view typescript dist-tags`, `npm view @astrojs/ts-content-mapper version`), update the exact versions, run `bun install` in `scripts/`, and run the tests below.
+The default rename engine is TypeScript `7.1.1-rc` from the exact `typescript-native` alias in `scripts/package.json`. The optional `tsrs` engine tracks the same TypeScript revision. Both were checked with `@astrojs/ts-content-mapper` 0.2.0. See [Tool versions](../../Setup/tool_Versions.md) for the pins and the Astro WASM dependency.
 
 ## Notes after a move
 

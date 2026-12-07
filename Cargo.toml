@@ -2,7 +2,7 @@
 name = "refac"
 version = "0.1.4"
 edition = "2024"
-rust-version = "1.99"
+rust-version = "1.100"
 default-run = "refac"
 
 [dependencies]
@@ -32,14 +32,14 @@ percent-encoding = "2"
 which = "8.0.0"
 pathdiff = "0.2"
 walkdir = "2.5"
-sysinfo = { version = "0.39.6", default-features = false, features = ["system"] }
+sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
 tempfile = "3.8"
-ra_ap_hir = "=0.0.357"
-ra_ap_ide = "=0.0.357"
-ra_ap_load-cargo = "=0.0.357"
-ra_ap_project_model = "=0.0.357"
-ra_ap_syntax = "=0.0.357"
-ra_ap_vfs = "=0.0.357"
+ra_ap_hir = "=0.0.369"
+ra_ap_ide = "=0.0.369"
+ra_ap_load-cargo = "=0.0.369"
+ra_ap_project_model = "=0.0.369"
+ra_ap_syntax = "=0.0.369"
+ra_ap_vfs = "=0.0.369"
 similar = "3"
 
 

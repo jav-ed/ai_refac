@@ -71,7 +71,7 @@ async fn handshake(
     project: &Path,
 ) -> Result<()> {
     let empty = tempfile::Builder::new().prefix("refac-doctor-").tempdir()?;
-    let (session, init) = LspSession::start(SessionConfig {
+    let (mut session, init) = LspSession::start(SessionConfig {
         name: server.name,
         executable: &located.executable,
         args: launch.args.iter().map(|arg| arg.to_string()).collect(),
@@ -86,6 +86,8 @@ async fn handshake(
     })
     .await?;
     let missing = launch.profile.missing_capabilities(&init["capabilities"]);
+    // rust-analyzer expects this notification before handling shutdown.
+    session.initialized().await?;
     session.shutdown().await;
     if !missing.is_empty() {
         bail!(
