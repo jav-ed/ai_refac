@@ -42,7 +42,7 @@ async fn run(requests: Vec<RenameRequest>) -> Result<Vec<RenameReport>> {
     let engine = TypeScriptEngine::selected()?;
     let name = engine.server().name;
     let executable = engine::locate(engine, &checked.project).await?;
-    engine::preflight(
+    let mapped_mdx = engine::preflight(
         &executable,
         &checked.project,
         &checked.files,
@@ -73,7 +73,7 @@ async fn run(requests: Vec<RenameRequest>) -> Result<Vec<RenameReport>> {
                 // Planning and verification only read; a limit failure here
                 // leaves this rename's files untouched.
                 tokio::select! {
-                    result = plan_and_verify(live, request, &checked.files[index], &checked.project, astro) => result,
+                    result = plan_and_verify(live, request, &checked.files[index], &checked.project, astro, &mapped_mdx) => result,
                     _ = tokio::time::sleep(limits.timeout) => Err(anyhow::anyhow!(
                         "TypeScript engine timed out after {} seconds. No files were changed", limits.timeout.as_secs_f64()
                     )),

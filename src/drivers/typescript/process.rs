@@ -2,7 +2,7 @@ use anyhow::{Context, Result, bail};
 use std::process::{Output, Stdio};
 use std::time::Duration;
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
-use tokio::io::{AsyncRead, AsyncReadExt};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use tokio::process::Command;
 
 const MIB: u64 = 1024 * 1024;
@@ -65,6 +65,14 @@ pub(super) async fn memory_limit(pid: Pid, limit: u64) -> Result<()> {
 }
 
 pub(super) async fn run(command: &mut Command, limits: Limits) -> Result<Output> {
+    run_with_input(command, limits, None).await
+}
+
+pub(super) async fn run_with_input(
+    command: &mut Command,
+    limits: Limits,
+    input: Option<&[u8]>,
+) -> Result<Output> {
     // sysinfo's unsupported backend reports no processes, which would let
     // the helper run without an RSS limit.
     anyhow::ensure!(
@@ -84,7 +92,7 @@ pub(super) async fn run(command: &mut Command, limits: Limits) -> Result<Output>
     // child handle so failures explicitly kill AND reap it; cancellation kills too.
     let mut child = command
         .kill_on_drop(true)
-        .stdin(Stdio::null())
+        .stdin(input.map_or_else(Stdio::null, |_| Stdio::piped()))
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
@@ -98,8 +106,20 @@ pub(super) async fn run(command: &mut Command, limits: Limits) -> Result<Output>
         .stderr
         .take()
         .context("TypeScript helper stderr was not piped")?;
+    let stdin = child.stdin.take();
+    let send = async {
+        if let Some(input) = input {
+            let mut pipe = stdin.context("TypeScript helper stdin was not piped")?;
+            pipe.write_all(input)
+                .await
+                .context("Could not send TypeScript helper input")?;
+        }
+        Ok::<(), anyhow::Error>(())
+    };
     let outcome = tokio::select! {
-        result = async { tokio::try_join!(child.wait(), read(stdout), read(stderr)) } => {
+        result = async {
+            tokio::try_join!(child.wait(), read(stdout), read(stderr), async { Ok(send.await) })
+        } => {
             result.context("Could not collect TypeScript helper result")
         }
         _ = tokio::time::sleep(limits.timeout) => {
@@ -110,18 +130,24 @@ pub(super) async fn run(command: &mut Command, limits: Limits) -> Result<Output>
         }
     };
     match outcome {
-        Ok((status, stdout, stderr)) => Ok(Output {
-            status,
-            stdout,
-            stderr,
-        }),
+        Ok((status, stdout, stderr, sent)) => {
+            // A helper that exits early may have closed its pipe. Keep its diagnostic.
+            if status.success() {
+                sent?;
+            }
+            Ok(Output {
+                status,
+                stdout,
+                stderr,
+            })
+        }
         Err(error) => {
             child
                 .kill()
                 .await
                 .context("Failed to terminate and reap TypeScript helper")?;
             bail!(
-                "{error:#}. TypeScript helper terminated and reaped. The move did not complete; inspect the working tree before retrying"
+                "{error:#}. TypeScript helper terminated and reaped. The operation did not complete; inspect the working tree before retrying"
             )
         }
     }

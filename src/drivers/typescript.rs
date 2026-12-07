@@ -126,27 +126,24 @@ impl TypeScriptDriver {
 
 /// `bun scripts/ts_refactor.ts`, with the locked parser and resolver installed
 /// when this checkout is new.
-async fn helper_command() -> Result<tokio::process::Command> {
+async fn helper_command(extra_packages: &[&str]) -> Result<tokio::process::Command> {
     let script_path = super::resolve_resource_path("scripts/ts_refactor.ts")?;
     let bun_cmd = dependencies::bun_command();
     let script_dir = script_path
         .parent()
         .ok_or_else(|| anyhow::anyhow!("Could not determine scripts directory"))?;
-    dependencies::ensure_installed(
-        &bun_cmd,
-        script_dir,
-        &[
-            "oxc-parser",
-            "oxc-resolver",
-            "typescript",
-            "@astrojs/compiler-rs",
-            "micromark",
-            "github-slugger",
-            "picomatch",
-            "yaml",
-        ],
-    )
-    .await?;
+    let mut packages = vec![
+        "oxc-parser",
+        "oxc-resolver",
+        "typescript",
+        "@astrojs/compiler-rs",
+        "micromark",
+        "github-slugger",
+        "picomatch",
+        "yaml",
+    ];
+    packages.extend_from_slice(extra_packages);
+    dependencies::ensure_installed(&bun_cmd, script_dir, &packages).await?;
     let mut cmd = tokio::process::Command::new(&bun_cmd);
     cmd.arg(script_path);
     Ok(cmd)
@@ -173,7 +170,7 @@ async fn run_helper(
     root_path: Option<&std::path::Path>,
     dry_run: bool,
 ) -> Result<String> {
-    let mut cmd = helper_command().await?;
+    let mut cmd = helper_command(&[]).await?;
     cmd.arg("batch").arg(serde_json::to_string(file_map)?);
     if let Some(r) = root_path {
         cmd.arg(r.to_string_lossy().to_string());
@@ -196,7 +193,7 @@ pub async fn component_users(
     defining: &[PathBuf],
     extensions: &[&str],
 ) -> Result<Vec<PathBuf>> {
-    let mut cmd = helper_command().await?;
+    let mut cmd = helper_command(&[]).await?;
     cmd.arg("users")
         .arg(project)
         .arg(name)

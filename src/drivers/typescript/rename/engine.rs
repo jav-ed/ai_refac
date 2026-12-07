@@ -2,6 +2,7 @@ use crate::drivers::resolve_resource_path;
 use crate::drivers::typescript::dependencies;
 use crate::servers::{self, TypeScriptEngine};
 use anyhow::{Context, Result, bail};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tokio::process::Command;
@@ -54,18 +55,19 @@ pub(super) async fn locate_go() -> Result<PathBuf> {
 /// A batch checks every file it renames in, with the one listing.
 ///
 /// `astro` lets the engine run the project's content mappers, which is what
-/// puts `.astro` files in the listing. A tsconfig that lists mappers is refused
-/// without it, and the refusal says how to allow them.
+/// puts `.astro` and `.mdx` files in the listing. Return the mapped MDX paths so
+/// the source check can tell an uncovered page from an incomplete mapper edit.
 pub async fn preflight(
     executable: &Path,
     project_root: &Path,
     targets: &[PathBuf],
     timeout: Duration,
     astro: bool,
-) -> Result<()> {
+) -> Result<BTreeSet<PathBuf>> {
     let mut command = Command::new(executable);
     command.args(["-p", ".", "--listFilesOnly"]);
     if astro {
+        require_node()?;
         command.arg("--runExternalCode");
     }
     let output = tokio::time::timeout(
@@ -88,7 +90,7 @@ pub async fn preflight(
             .collect();
         if errors.iter().any(|line| line.contains("TS18068")) {
             bail!(
-                "This project's tsconfig.json lists `contentMappers`, which run code from the project's node_modules (for example @astrojs/ts-content-mapper) so that .astro files are part of the program. Add --astro (or REFAC_ASTRO=1) to allow that. Nothing was changed."
+                "This project's tsconfig.json lists `contentMappers`, which run code from the project's node_modules so the engine can read files such as .astro and .mdx. Add --astro (or REFAC_ASTRO=1) to allow that. Nothing was changed."
             );
         }
         bail!(
@@ -106,10 +108,30 @@ pub async fn preflight(
         );
     }
     if astro {
-        require_node()?;
         require_astro_files(project_root, &stdout)?;
     }
+    let mdx_files: BTreeSet<_> = stdout
+        .lines()
+        .map(Path::new)
+        .filter(|file| file.extension().is_some_and(|ext| ext == "mdx"))
+        .map(|file| {
+            file.canonicalize().with_context(|| {
+                format!(
+                    "TypeScript listed an unreadable MDX file: {}",
+                    file.display()
+                )
+            })
+        })
+        .collect::<Result<_>>()?;
     for target in targets {
+        if target.extension().is_some_and(|ext| ext == "mdx") && !mdx_files.contains(target) {
+            bail!(
+                "{} is missing from the TypeScript file list for {}. {} Nothing was changed.",
+                target.display(),
+                project_root.display(),
+                super::components::MDX_SETUP,
+            );
+        }
         let name = target.file_name();
         let listed = stdout
             .lines()
@@ -129,7 +151,7 @@ pub async fn preflight(
             );
         }
     }
-    Ok(())
+    Ok(mdx_files)
 }
 
 /// `--astro` renames inside `.astro` files only if the engine reads them. A
@@ -147,11 +169,11 @@ fn require_astro_files(project_root: &Path, listing: &str) -> Result<()> {
     Ok(())
 }
 
-/// The Astro content mapper is a Node.js program that the engine starts.
+/// The Astro and MDX content mappers are Node.js programs the engine starts.
 fn require_node() -> Result<()> {
     which::which("node").map(|_| ()).map_err(|_| {
         anyhow::anyhow!(
-            "--astro needs Node.js on the PATH: the TypeScript engine starts the Astro content mapper (@astrojs/ts-content-mapper) with `node`. Install Node.js and run again. Nothing was changed."
+            "--astro needs Node.js on the PATH: the TypeScript engine starts the project's Astro and MDX content mappers with `node`. Install Node.js and run again. Nothing was changed."
         )
     })
 }

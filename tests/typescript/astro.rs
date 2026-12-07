@@ -7,6 +7,7 @@ use crate::common::project::Project;
 
 mod components;
 mod loaded_paths;
+mod mdx_rename;
 mod pages_and_pictures;
 mod paths;
 mod rename;

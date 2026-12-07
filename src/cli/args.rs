@@ -178,14 +178,13 @@ pub(super) struct RenameArgs {
     #[arg(long)]
     pub(super) dry_run: bool,
 
-    /// TypeScript only: also rename inside `.astro` files, with the project's Astro content mapper.
+    /// TypeScript only: allow the project's content mappers for Astro and MDX renames.
     ///
-    /// The TypeScript language server reads `.astro` files through a content mapper that the
-    /// project lists in tsconfig.json (`contentMappers`, package `@astrojs/ts-content-mapper`).
-    /// Mappers are code from the project's node_modules, so the engine runs them only when you
-    /// say so here (or with REFAC_ASTRO=1). Without it, a rename that `.astro` files would not
-    /// follow is refused and a tsconfig that lists mappers is refused with this hint.
-    #[arg(long, env = "REFAC_ASTRO")]
+    /// Configure @astrojs/ts-content-mapper for `.astro` and mdx-content-mapper for `.mdx` in
+    /// tsconfig.json's `contentMappers`. This flag (or REFAC_ASTRO=1) allows the language server
+    /// to execute those packages from the project. Refac refuses renames that would leave a use
+    /// in an unmapped file.
+    #[arg(long, env = "REFAC_ASTRO", value_parser = clap::builder::BoolishValueParser::new())]
     pub(super) astro: bool,
 
     /// Kotlin only: let a single Kotlin change through; refac refuses it by default.

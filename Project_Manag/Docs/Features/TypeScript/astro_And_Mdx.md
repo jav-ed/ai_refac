@@ -11,8 +11,8 @@
 | Move a picture a page names in its frontmatter, or the page | n/a | n/a | ✅ `image: ../assets/hero.webp` follows the picture, and the page keeps naming it from its new folder (`.md` pages too) |
 | Move a published asset inside `public/` | ✅ literal site URLs follow | ✅ literal site URLs in templates and style blocks follow | ✅ Markdown links, images and literal URL attributes follow (`.md` pages too) |
 | Move an Astro content entry | ✅ literal lookups and schema reference values follow the generated ID | ✅ literal lookups in frontmatter and bundled scripts follow | ✅ values for supported `reference()` schema fields follow |
-| Rename a symbol exported from `.ts` | ✅ | ✅ with `--astro` (see below), otherwise refused | refused, the files are listed |
-| Rename a symbol declared in `.astro` | n/a | ✅ with `--astro` | n/a |
+| Rename a symbol exported from `.ts` | ✅ | ✅ with its mapper and `--astro` | ✅ with its mapper and `--astro` |
+| Rename a symbol declared in a mapped file | ✅ imports and usages follow | ✅ with its mapper and `--astro` | ✅ with its mapper and `--astro` |
 
 ## Moves
 
@@ -67,28 +67,30 @@ If the engine cannot fix the code, nothing has moved: the whole request fails. T
 
 ## Symbol rename
 
-The TypeScript 7 language server reads `.ts` files. It reads `.astro` files only through a content mapper, which is code from the project's `node_modules`.
+`--astro` or `REFAC_ASTRO=1` authorizes TypeScript 7 to run the project's content mappers from `node_modules`. This applies to Astro and MDX projects, including a project that uses only MDX.
 
-**Without `--astro`**
+Install the package for each extension the project uses and put its entry in the `contentMappers` array in `tsconfig.json`. MDX support was verified with `mdx-content-mapper@0.0.4` and requires Node.js 22 or newer. [MDX mapper setup](https://github.com/remcohaszing/mdx-content-mapper/tree/v0.0.4)
 
-- A project whose `tsconfig.json` lists `contentMappers` is refused with a message that names `--astro`.
-- A rename that `.astro` or `.mdx` files would not follow is refused before anything is written. The files are the ones that import from a file the rename edits and write the name somewhere in their text. They are listed (twenty, then a count), because a property or method is used in a template without being imported by that name.
+```jsonc
+"contentMappers": [
+  { "package": "@astrojs/ts-content-mapper", "extensions": [".astro"] },
+  { "package": "mdx-content-mapper", "extensions": [".mdx"] }
+]
+```
 
-**With `--astro` (or `REFAC_ASTRO=1`)**
+Include the affected files in the TypeScript 7 config. Migrate `baseUrl` and `moduleResolution: node10` before renaming. A project with `.astro` files must list Astro sources when `--astro` is given. A config declaring mappers requires explicit opt-in.
 
-The engine starts with `runExternalCode`, tells the server that `.astro` is handled by a mapper, and renames inside the frontmatter, the template and the bundled scripts. The rename is still planned, proven in memory and written with rollback. Requirements, each one a hard error with its remedy when missing:
+```bash
+refac rename --astro --file src/content/post.mdx --symbol edition --new-name volume --dry-run
+```
 
-- Node.js on the `PATH` (the mapper is a Node program).
-- `@astrojs/ts-content-mapper` installed in the project and listed in `tsconfig.json`:
-  `"contentMappers": [{ "package": "@astrojs/ts-content-mapper", "extensions": [".astro"] }]`
-- A tsconfig that TypeScript 7 accepts: no `baseUrl` and no `moduleResolution: node10` (TS5102, TS5090). Move `baseUrl` into `paths` entries that start with `./`.
-- The engine must list at least one `.astro` file of a project that has some; if it lists none, the rename would silently skip all of them, so it stops.
+The engine plans the edits and proves their bindings in memory. Refac also reads the original MDX imports and exports with Oxc and checks JSX tags, component attributes and JavaScript expressions against the planned ranges. The MDX parser separates prose, code examples and YAML frontmatter from executable source. Refac reparses the edited MDX before writing. A missing mapper or an uncovered MDX reference stops the rename with the file and first missed line. A failed write uses the same rollback as a TypeScript rename.
 
-`.mdx` files are still out of reach: a rename whose `.mdx` users the server cannot read is refused with the files named. Rename the symbol in them by hand, or do all of it by hand.
+The MDX source check follows literal imports and script `export *` chains. Rename can be refused when a related page contains executable uses of the same spelling that Refac cannot independently distinguish. Computed module paths and framework-injected bindings depend on the language server's coverage. [Symbol rename](symbol_Rename.md)
 
 ### Versions
 
-The default rename engine is TypeScript `7.1.1-rc` from the exact `typescript-native` alias in `scripts/package.json`. The optional `tsrs` engine tracks the same TypeScript revision. Both were checked with `@astrojs/ts-content-mapper` 0.2.0. See [Tool versions](../../Setup/tool_Versions.md) for the pins and the Astro WASM dependency.
+The default rename engine is TypeScript `7.1.1-rc` from the exact `typescript-native` alias in `scripts/package.json`. The optional `tsrs` engine tracks the same TypeScript revision. Both were checked with `@astrojs/ts-content-mapper` 0.2.0 and `mdx-content-mapper` 0.0.4. [Tool versions](../../Setup/tool_Versions.md)
 
 ## Notes after a move
 
@@ -117,7 +119,6 @@ The remaining cases need different parsers or information that is available only
 
 ### Not done yet
 
-- **`.mdx` rename.** The language server cannot read `.mdx`, so a rename with `.mdx` users is refused and the files are listed. *To fix:* an `.mdx` content mapper for the language server (check whether one has appeared), or a rename of the identifier in the `import`/`export` blocks and the expressions of the page with the Oxc parser (the engine already finds those blocks for moves); the JSX in the prose would need its own reading.
 - **Sass and Less** (`.scss`, `.sass`, `.less`). They are not moved by refac ("Skipped (unsupported extension)"), and `url()`/`@import`/`@use` paths in them are not read when a picture moves. Partials (`_base.scss` imported as `base`) and load paths make a path not a file path. *To fix:* add the extensions to the stylesheet reader with the partial rule (`dir/_name.scss`, `dir/name/_index.scss`) and treat `@use`/`@forward` like `@import`; the check by resolution in `verifyPlan` needs a resolver mode for them.
 - **Vue and Svelte** (`.vue`, `.svelte`). They keep pointing at a moved module. Owner decision: later. *To fix:* the same shape as `.astro`: a script-block reader per format (`<script>` / `<script setup>` / `<script lang="ts">`, style blocks) with offsets, the router rule for `.vue`/`.svelte` in `CODE_EXTENSIONS`, and and, for rename, a content mapper for the language server like the Astro one (candidates to evaluate: Volar's TypeScript plugin for Vue, `svelte2tsx` for Svelte).
 
@@ -125,6 +126,7 @@ The remaining cases need different parsers or information that is available only
 
 - The 50-item Zetun sweep under `Trials/Astro/real_sweep.sh` moves one item at a time, builds and moves it back, then compares the input tree including `tsconfig.json`. Both Vite bundles must finish. The copy's `/og_Manifest.json` prerender requires a local `.astro/fonts` cache.
 - A real-site `--astro` batch renamed a component prop, a utility used by `.astro` and `.ts`, and an Astro frontmatter variable used in a template. Both Vite bundles completed with the edits. The same font-cache issue occurred in the baseline build.
+- The MDX-enabled Zetun trial renamed the Mermaid component's local bindings in 44 pages, its shared `caption` prop, and the site's configuration export. Refac applied 418 edits across 70 files. Both Vite bundles completed and prerender reached the same font-cache error.
 - The engine moves at most 30 files per call.
 - `Bun.Glob` is called without the `dot` option, so dotfiles are not matched (picomatch's default is the same); not tested against a real folder of dotfiles.
 - The Astro language server (`@astrojs/language-server` 2.17.3) crashes on folder, image and CSS moves (`TypeError` in `volar-service-typescript`). Moves do not use it, so this only matters if it is ever tried as an alternative; not reported upstream yet.
@@ -135,4 +137,4 @@ The remaining cases need different parsers or information that is available only
 - Astro move scenarios: `Trials/Astro/run_move_gaps.sh` checks the five move features against separate copies of the fixture and runs `astro check` and `astro build` on each. Their unit tests are in `scripts/Tests/TypeScript/Astro/`.
 - Routing: `src/logic/grouping/referenced/tests.rs` (`tests/globs.rs` for calls versus mentions) and `src/logic/grouping/route/tests.rs`.
 - The project file set without a `tsconfig.json`: `scripts/Tests/TypeScript/ignored.test.ts`.
-- Through the CLI: `tests/typescript/astro/` (components, pages and pictures, paths written as text, rename and `--astro`). The `--astro` tests link `@astrojs/ts-content-mapper` from `scripts/node_modules`, where it is a dev dependency for this reason.
+- Through the CLI: `tests/typescript/astro/` (components, pages and pictures, paths written as text, rename and `--astro`). The rename tests link the pinned Astro and MDX mappers from `scripts/node_modules`. `mdx_rename.rs` covers MDX tags, expressions, exports, partial coverage and rollback on both engines.
