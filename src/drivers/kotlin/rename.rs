@@ -179,6 +179,12 @@ impl Language for Kotlin {
         imports::exempt(edited)
     }
 
+    fn symbol_refusal_message(&self, symbol: &str, new_name: &str, reason: &str) -> String {
+        format!(
+            "Cannot rename `{symbol}` to `{new_name}`. {reason}\nNothing was written for this rename."
+        )
+    }
+
     /// A class rename renames its file.
     fn refuse_file_operations(&self) -> Option<&'static str> {
         None

@@ -2,6 +2,7 @@
 //! server and the servers of the other languages differ in how they start and
 //! when they are ready; once running, the engine talks to all of them alike.
 
+use crate::drivers::lsp::session::RpcError;
 use anyhow::Result;
 use async_trait::async_trait;
 use serde_json::Value;
@@ -39,4 +40,16 @@ pub trait RenameServer: Send {
     /// Stop the server and delete whatever it created. Every rename ends here,
     /// so no server stays resident between two commands.
     async fn shutdown(self: Box<Self>);
+}
+
+/// An error answer from the server is a refusal to report; a broken
+/// connection is not.
+pub(super) fn refuse_or(answer: Result<Value>) -> Result<std::result::Result<Value, String>> {
+    match answer {
+        Ok(value) => Ok(Ok(value)),
+        Err(error) => match error.downcast_ref::<RpcError>() {
+            Some(rpc) => Ok(Err(rpc.message.clone())),
+            None => Err(error),
+        },
+    }
 }
