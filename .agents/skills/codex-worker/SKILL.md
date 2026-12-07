@@ -78,7 +78,7 @@ A skill the project does not have yet is installed first: `skillmirror add <skil
 
 ## Several workers at once
 
-Start each with its own brief; each gets its own folder and session. Give each a separate set of files: two workers editing one file overwrite each other. Read-only tasks (a review, an audit, a second opinion) never clash. Do not `send` to a worker that is still running a turn: the script stops with "still running a turn"; use `queue`, or wait.
+Start each with its own brief; each gets its own folder and session. Give each a separate set of files: two workers editing one file overwrite each other. Name the forbidden files in each brief too, not only the allowed ones. Work that changes what the others build on (dependency bumps, a toolchain, a lockfile) waits until the others are committed: a bump under a running worker mixes up which change broke a test. Start workers one at a time and wait for the first line (the folder) before the next `start`, so two do not claim the same number. Folders are numbered per repository: a worker started in a sibling repository is its own `Codex_1` there. Read-only tasks (a review, an audit, a second opinion) never clash. Do not `send` to a worker that is still running a turn: the script stops with "still running a turn"; use `queue`, or wait.
 
 Tested with three at once: two reviews ran for about 4.5 minutes each while a third worker held a two-turn conversation with the manager (turns of 90 s and 17 s). Start the long ones first, in the background, then talk to the third; check each with `status` when your harness reports an exit.
 

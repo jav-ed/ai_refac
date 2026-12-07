@@ -24,5 +24,11 @@ Codex reads the project's AGENTS.md and the skills a brief names, every turn:
 | One-line task, no skills | 80k to 120k (most cached) |
 | Link check of 43 docs, skills read | 640k (590k) |
 | One-line follow-up in that session | 50k to 250k more |
+| Real feature batch at max effort (five Astro features, tests, docs, 50-item sweep; refac, 2026-12-07) | 13.8M (13.6M), about 100k output |
+| Research with hands-on benchmarks, then building the trial into the code (refac tsrs, two turns) | 12M after turn 1, 35M after turn 2 |
+| Dependency audit, two follow-ups, then eight update stages with all real-server suites (three turns) | 10M, 19M, 70M (99% cached) |
+| Public docs refresh of 22 pages with screenshots in light and dark (docs repo) | 9.5M (9.3M) |
+
+Big batches are mostly cached reads, but a third turn in a long session can cost several times the first. When a worker's session is past about 15M and the next task needs little of its context, a fresh worker with a brief that points to the earlier handoff is cheaper.
 
 Every turn resends the session, so long sessions grow expensive. One worker per line of work; an unrelated task gets a new worker.
