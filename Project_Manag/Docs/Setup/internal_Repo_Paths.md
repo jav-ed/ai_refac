@@ -1,17 +1,13 @@
 # Internal Repository Paths
 
-The CLI and its public documentation are independent first-party repositories kept as siblings.
+The two refac repositories sit in the same workspace on javPc.
 
-## Local Layout
+| Shortcut | Kind | Path from the workspace |
+|---|---|---|
+| `01_Refac` | Plain workspace folder | `.` |
+| `Refac_Cli_Code` | Git repository for the CLI, tests, engineering docs, agent skill, and releases | `Refac_Cli_Code/` |
+| `Refac_Docs` | Git repository for the public Fumadocs site | `Refac_Docs/` |
 
-```text
-01_Refac/
-  README.md
-  Refac_Cli_Code/
-  Refac_Docs/
-```
+The javPc workspace is `/home/jav/Schreibtisch/Javed/0_Right_Sirat/1_Code/01_Projects/07_Infrastruc/03_AI_Tools/01_AI_Helper/01_Refac`. Its `README.md` links to the two repositories and explains how they relate.
 
-- This repository owns CLI implementation, tests, engineering docs, and the `refac-cli` skill.
-- The sibling `../Refac_Docs/` repository owns the public Fumadocs website.
-
-When verified CLI behavior changes, update the corresponding public documentation in `Refac_Docs`. Do not place either repository under the ignored `Repos/` folder; that folder is for upstream reference checkouts.
+Use [Responsibility](../Descr/responsibility.md) to decide where a change belongs. `Repos/` is for disposable upstream checkouts.
