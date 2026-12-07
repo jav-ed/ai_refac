@@ -208,8 +208,7 @@ fn astro_without_a_content_mapper_in_the_tsconfig_is_refused() {
     assert_same_tree(&before, &project.tree());
 }
 
-/// The mapper reads `.astro` only. A `.mdx` file that uses the name is still
-/// out of reach, so `--astro` does not remove that refusal.
+/// With only the Astro mapper configured, MDX must still stop the rename.
 #[test]
 fn an_mdx_user_still_stops_a_rename_with_astro() {
     let project = mapped_project();
@@ -224,6 +223,7 @@ fn an_mdx_user_still_stops_a_rename_with_astro() {
     assert!(!output.status.success());
     let error = crate::common::stderr_text(&output);
     assert!(error.contains("src/content/post.mdx"), "{error}");
+    assert!(error.contains("mdx-content-mapper@0.0.4"), "{error}");
     assert!(!error.contains("Card.astro"), "{error}");
     assert_same_tree(&before, &project.tree());
 }

@@ -18,6 +18,12 @@ try {
     const external: unknown = externalAt >= 0 ? JSON.parse(argv[externalAt + 1]!) : [];
     const flagged = (index: number) => externalAt >= 0 && (index === externalAt || index === externalAt + 1);
     const [command, ...args] = argv.filter((argument, index) => argument !== "--dry-run" && !flagged(index));
+    if (command === "mdx-rename" && args.length === 2) {
+        const { uncoveredMdx } = await import("./TypeScript/Rename/mdx");
+        const input = JSON.parse(await Bun.stdin.text());
+        console.log(JSON.stringify(uncoveredMdx(readProject(path.resolve(args[0]!)), args[1]!, input)));
+        process.exit(0);
+    }
     if (command === "users" && args.length === 4) {
         // The component files that a rename of `name` would leave behind: of the given
         // extensions, they import from one of the JSON list of files that rename edits

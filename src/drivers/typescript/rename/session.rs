@@ -10,8 +10,7 @@ pub use crate::drivers::lsp::session::{LspSession as Session, RpcError};
 /// Rust-side text.
 ///
 /// With `astro` the engine may run the project's content mappers
-/// (`runExternalCode`) and is told that the editor handles `.astro` files, so
-/// they are read through the mapper like TypeScript files.
+/// (`runExternalCode`). Register the extensions Refac can check and edit.
 pub async fn start(name: &str, executable: &Path, root: &Path, astro: bool) -> Result<Session> {
     let (mut session, init) = LspSession::start(SessionConfig {
         name,
@@ -47,7 +46,7 @@ pub async fn start(name: &str, executable: &Path, root: &Path, astro: bool) -> R
             .request(
                 "custom/setContentMapperContributions",
                 json!({
-                    "contributions": [{ "contributorId": "refac", "extensions": [".astro"] }],
+                    "contributions": [{ "contributorId": "refac", "extensions": [".astro", ".mdx"] }],
                     "openDocuments": [],
                 }),
             )
@@ -62,6 +61,7 @@ fn language_id(path: &Path) -> &'static str {
         Some("jsx") => "javascriptreact",
         Some("js" | "mjs" | "cjs") => "javascript",
         Some("astro") => "astro",
+        Some("mdx") => "mdx",
         _ => "typescript",
     }
 }

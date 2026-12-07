@@ -13,7 +13,10 @@
   "dependencies": {
     "@astrojs/compiler-rs": "0.5.3",
     "github-slugger": "2.0.0",
+    "mdast-util-from-markdown": "2.0.3",
+    "mdast-util-mdx": "3.0.0",
     "micromark": "4.0.3",
+    "micromark-extension-mdxjs": "3.0.0",
     "oxc-parser": "0.161.0",
     "oxc-resolver": "11.25.0",
     "picomatch": "4.0.7",
@@ -26,7 +29,8 @@
     "@astrojs/ts-content-mapper": "0.2.0",
     "@emnapi/runtime": "1.11.3",
     "@types/bun": "1.4.5",
-    "@types/picomatch": "4.0.3"
+    "@types/picomatch": "4.0.3",
+    "mdx-content-mapper": "0.0.4"
   },
   "private": true
 }

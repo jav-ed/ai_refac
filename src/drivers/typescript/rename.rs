@@ -15,6 +15,7 @@ mod verify;
 
 pub use crate::drivers::symbol::rename::{RenameReport, RenameRequest};
 use anyhow::{Context, Result, bail};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 pub(crate) use session::start as start_session;
@@ -107,6 +108,7 @@ async fn plan_and_verify(
     file: &Path,
     project: &Path,
     astro: bool,
+    mapped_mdx: &BTreeSet<PathBuf>,
 ) -> Result<plan::Plan> {
     let text = crate::drivers::symbol::view::read_to_string(file)
         .with_context(|| format!("Cannot read {}", file.display()))?;
@@ -115,8 +117,8 @@ async fn plan_and_verify(
     let matches = locate::occurrences(text, &request.symbol, request.line, request.column)?;
     session.sync_document(file, text).await?;
     let plan = plan::plan_rename(session, file, text, &matches, &request.new_name, project).await?;
+    components::check(project, request, &plan, astro, mapped_mdx).await?;
     verify::verify(session, &plan, &request.new_name).await?;
-    components::refuse_unread_users(project, &request.symbol, &plan, astro).await?;
     Ok(plan)
 }
 

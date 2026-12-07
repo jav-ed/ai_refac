@@ -6,7 +6,7 @@ Read before the first TypeScript, JavaScript, Astro or MDX move or rename, and w
 
 - `--project-path`: the package root whose `tsconfig.json` includes every caller. TypeScript 7 must accept the tsconfig (no `baseUrl`, no `moduleResolution: node10`). Without a `tsconfig.json` the callers are the files git lists (tracked, or untracked and not ignored), so a vendored or build folder in `.gitignore` is never scanned; outside a git work tree every file under the root is read, and if git is not installed the command stops and says so.
 - Tool: `bun` ([bun.sh](https://bun.sh)), found in `PATH` and then in `~/.bun/bin/bun`. The Oxc parser, the resolver and the TypeScript 7 engine are installed on the first run with `bun install --frozen-lockfile`.
-- `rename --astro` also needs `node` ([nodejs.org](https://nodejs.org)), `@astrojs/ts-content-mapper` installed in the project (`npm i -D @astrojs/ts-content-mapper`) and `contentMappers` in the tsconfig (see Astro and MDX below).
+- `rename --astro` also needs Node.js and the project mapper for each extension. Install `@astrojs/ts-content-mapper` for Astro and `mdx-content-mapper@0.0.4` for MDX. MDX needs Node.js 22 or newer. [Node.js](https://nodejs.org)
 - `refac doctor typescript` checks the default Go engine. Use `REFAC_TS_ENGINE=tsrs refac doctor typescript` to check the pinned Rust trial.
 
 ## Move: tsconfig coverage and limits
@@ -27,7 +27,16 @@ Declared aliases are rewritten and verified. Project references, symlink moves, 
 
 The move engine reads `.astro` files (frontmatter, every `<script>` without attributes and the `src` of a `<script>` with only `src`, parsed by Astro's compiler) and `.mdx` files (top-level `import`/`export` blocks), so importers in them follow a moved module and a moved `.astro` or `.mdx` file has its own imports fixed. A file it cannot parse stops the move and is named; nothing is written. A page, picture or folder of them that code imports is moved by the Markdown driver, after the TypeScript engine has fixed the code (the engine is not started when no code uses the files).
 
-A symbol rename is different: the language server reads `.astro` only through the project's content mapper. Without `--astro` a rename that `.astro` or `.mdx` files would not follow (they import from a file the rename edits and write the name) is refused with the files listed, and a tsconfig that lists `contentMappers` is refused with a hint. With `--astro` (or `REFAC_ASTRO=1`) the engine runs the mapper and `.astro` files follow, and a symbol declared in an `.astro` file can be renamed. Requirements (each one a hard error): Node.js, `@astrojs/ts-content-mapper` in the project, `"contentMappers": [{ "package": "@astrojs/ts-content-mapper", "extensions": [".astro"] }]` in `tsconfig.json`, and a tsconfig TypeScript 7 accepts (no `baseUrl`). `.mdx` files still stop a rename, with the files listed. A name that `aria-label`-style attributes share with a symbol makes the engine ask for `--line`.
+For symbol rename, `--astro` or `REFAC_ASTRO=1` authorizes TypeScript 7 to execute the project's content mappers. Add the entry for each installed mapper to `tsconfig.json` and include the affected files in that config.
+
+```jsonc
+"contentMappers": [
+  { "package": "@astrojs/ts-content-mapper", "extensions": [".astro"] },
+  { "package": "mdx-content-mapper", "extensions": [".mdx"] }
+]
+```
+
+Use `--file` to select an Astro or MDX declaration or usage. Refac plans the edits, checks MDX imports, exports, JSX and expressions against the original source, then proves the bindings in memory before writing. Prose and code examples are excluded. A mapper-free or partial rename with an uncovered usage is refused with the affected files and, for MDX, the source lines. A name shared with an `aria-label`-style attribute may need `--line`.
 
 CSS `url()`, `@import` and bundled `<script src>` paths follow a move. So do existing project-root paths in code and the folder prefixes of `import.meta.glob` and `Astro.glob` patterns. With `base: "/docs"`, a move inside `public/` updates exact URLs such as `/docs/logo.svg` in code, Astro templates, CSS and Markdown links. YAML frontmatter follows existing relative paths in plain, quoted, flow, block and anchored scalars. Refac also repairs exact strings in local JSON and YAML declared by Astro's `file()` loader or directly read in `astro.config`.
 

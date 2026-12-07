@@ -27,6 +27,8 @@ The point of this file is to make the next audit quick: the pin column says wher
 |---|---|---|---|
 | Bun and `@types/bun` | 1.4.5 | Bun is installed separately. The types are in `scripts/package.json`. | Helper runtime and types. |
 | `@astrojs/compiler-rs`, `@astrojs/ts-content-mapper` | 0.5.3, 0.2.0 | `scripts/package.json` | Parses Astro imports and maps Astro files for rename. |
+| `mdx-content-mapper` | 0.0.4 | `scripts/package.json` dev dependency and `scripts/bun.lock` | Maps MDX for both pinned rename engines. Install and register it in the target project for actual renames. [MDX setup](../Features/TypeScript/astro_And_Mdx.md#symbol-rename) |
+| `mdast-util-from-markdown`, `mdast-util-mdx`, `micromark-extension-mdxjs` | 2.0.3, 3.0.0, 3.0.0 | `scripts/package.json`, `scripts/bun.lock` | Parses original MDX syntax and independently checks rename coverage and edit ranges. |
 | `@emnapi/runtime` | 1.11.3 | `scripts/package.json` dev dependency | Keeps Astro's WASM runtime aligned with its 1.x core. The resolver's WASM binding uses its own 2.0.0-beta.3 runtime. |
 | `micromark`, `@types/picomatch` | 4.0.3, 4.0.3 | `scripts/package.json` | Markdown syntax and Astro collection glob types. |
 | `oxc-parser` | 0.161.0 | `scripts/package.json` | Import and symbol parsing. |

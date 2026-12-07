@@ -214,6 +214,8 @@ refac rename \
 
 `--project-path` is the package root whose `tsconfig.json` includes every caller. Refac finds every reference with the TypeScript 7 native language server (imports, aliases, re-exports, namespace access, class members, JSX, `.js` files), plans all edits, proves in memory that the new name neither clashes with nor shadows another symbol, and only then writes. Use `--dry-run` to preview the edits. If the name refers to several symbols in the file, the command lists them; pass `--line` (and `--column`) to choose one. Strings and comments are never edited. See [Symbol rename](Project_Manag/Docs/Features/TypeScript/symbol_Rename.md) for the safety rules and limits.
 
+For `.astro` or `.mdx`, pass `--astro` (or set `REFAC_ASTRO=1`) after registering the project's content mapper in `tsconfig.json`. Refac verifies MDX imports, exports, JSX and expressions in the original source before writing. A missed use stops the rename with its file and line. [Astro and MDX setup](Project_Manag/Docs/Features/TypeScript/astro_And_Mdx.md#symbol-rename)
+
 ### Move or rename in Kotlin and Android
 
 ```bash
@@ -340,7 +342,7 @@ These are not edge cases. Read them before deciding whether this tool is right f
 - Only usages in projects the engine loads are renamed: keep every caller in the package's tsconfig and search for the old name afterwards.
 - The tsconfig must be accepted by TypeScript 7. `baseUrl` and `moduleResolution: node10` are rejected with the engine's diagnostic. File moves are not affected.
 - The default engine is the TypeScript 7.1 release candidate (Go); `REFAC_TS_ENGINE=tsrs` selects the Rust port tsrs. Check now and then whether a newer version is out.
-- It does not read `.astro` or `.mdx` files. A rename that those files would not follow is refused and the files are listed. `--astro` (or `REFAC_ASTRO=1`) lets the engine run the project's Astro content mapper (`@astrojs/ts-content-mapper`, listed in the tsconfig as `contentMappers`; needs Node.js), after which `.astro` files are renamed too. `.mdx` files stay out of reach and still stop the rename.
+- `--astro` or `REFAC_ASTRO=1` authorizes Node.js to run project content mappers for Astro and MDX. Refac refuses a rename with uncovered source references. [Mapper configuration](Project_Manag/Docs/Features/TypeScript/astro_And_Mdx.md#symbol-rename)
 - A name that clashes with or shadows another symbol is refused, and an ambiguous name asks for `--line`.
 
 **General**
@@ -358,6 +360,7 @@ Install only the tools of the languages you move or rename in. A project in Rust
 |---|---|---|
 | TypeScript / JS | `bun` | [bun.sh](https://bun.sh) |
 | Astro rename (`--astro`) | `node`, and `@astrojs/ts-content-mapper` in the project | [nodejs.org](https://nodejs.org), `npm i -D @astrojs/ts-content-mapper` |
+| MDX rename (`--astro`) | Node.js 22 or newer and `mdx-content-mapper` in the project | `npm i -D -E mdx-content-mapper@0.0.4` and [tsconfig setup](Project_Manag/Docs/Features/TypeScript/astro_And_Mdx.md#symbol-rename) |
 | Python | `rope` importable from `.venv` or `python3` | `pip install rope` |
 | Python (fallback) | `pyrefly` (only if Rope is absent) | `pip install pyrefly` |
 | Python (`rename`) | `basedpyright` | `pip install basedpyright` |

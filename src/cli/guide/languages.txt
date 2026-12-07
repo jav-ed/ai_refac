@@ -4,7 +4,7 @@ The language of a file comes from its extension. One `move` call may mix languag
 files by language and moves each group with its own tool. Within one group the move is all or
 nothing; across groups it is not (see `refac guide safety`).
 
-TYPESCRIPT / JAVASCRIPT / ASTRO / MDX  (.ts .tsx .js .jsx .mts .cts .mjs .cjs .astro, and .mdx imports)
+TYPESCRIPT / JAVASCRIPT / ASTRO / MDX  (.ts .tsx .js .jsx .mts .cts .mjs .cjs .astro .mdx)
   move    Files and folders. At most 30 source files per call; a folder counts the files below it, and
           the error tells the measured number. The tsconfig.json of --project-path decides which files
           are callers: a file it does not include is not updated (without one, the files git does
@@ -21,10 +21,10 @@ TYPESCRIPT / JAVASCRIPT / ASTRO / MDX  (.ts .tsx .js .jsx .mts .cts .mjs .cjs .a
           Page-relative template URLs, computed paths, Sass/Less and Vue/Svelte need manual edits.
           A file the engine cannot parse stops the move and is named.
   rename  Variables, parameters, functions, types, members. Several renames in one session with --batch.
-          .astro and .mdx files are not read by the language server: a rename they would not follow
-          is refused with the files listed. --astro (REFAC_ASTRO=1) runs the project's Astro content
-          mapper (needs Node.js and `contentMappers` in tsconfig.json) so .astro files are renamed
-          too; .mdx files still stop the rename.
+          --astro (REFAC_ASTRO=1) allows Node.js to run project content mappers for .astro and .mdx.
+          Install @astrojs/ts-content-mapper for .astro or mdx-content-mapper@0.0.4 for .mdx and
+          register each extension in tsconfig.json's contentMappers. Refac checks MDX ESM, JSX and
+          expressions independently. An uncovered MDX use is refused with its file and line.
   tools   Oxc parser, Astro's compiler, and the TypeScript native language server (7.1 RC). The helper process is held to a RAM
           limit of 4096 MiB (REFAC_TYPESCRIPT_MAX_RSS_MB) and 300 seconds.
 
