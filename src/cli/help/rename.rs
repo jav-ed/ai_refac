@@ -9,7 +9,7 @@ extension. A language server finds the symbol's real references (not a text sear
 symbol with the same name is left alone and one that is imported under another name is still found.
 
   Extensions                              Language         Done by
-  .ts .tsx .js .jsx .mts .cts .mjs .cjs  TypeScript / JS   TypeScript native language server (7.1 beta)
+  .ts .tsx .js .jsx .mts .cts .mjs .cjs  TypeScript / JS   TypeScript native language server (7.1 RC)
   .astro (with --astro)                   Astro             the same server, through @astrojs/ts-content-mapper
   .kt                                     Kotlin / Java    JetBrains Kotlin language server (+ Android XML)
   .go                                     Go               gopls
