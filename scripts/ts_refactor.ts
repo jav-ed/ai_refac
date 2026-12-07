@@ -1,10 +1,10 @@
 import * as path from "node:path";
-import { applyPlan } from "./TypeScript/apply";
+import { applyPlan } from "./TypeScript/Planning/apply";
 import { prepareMoves } from "./TypeScript/moves";
-import { planMoves, verifyPlan } from "./TypeScript/plan";
+import { planMoves, verifyPlan } from "./TypeScript/Planning/plan";
 import { readProject } from "./TypeScript/project";
 import { componentUsers } from "./TypeScript/users";
-import { afterMoves } from "./TypeScript/virtual";
+import { afterMoves } from "./TypeScript/Planning/virtual";
 
 try {
     // `--dry-run` (anywhere after the command) prints the plan as JSON and writes nothing.
@@ -51,9 +51,9 @@ try {
     if (dryRun) {
         // The same check a real move makes once the files are in their new
         // places, against the files as they will be after the moves.
-        console.log(summary(verifyPlan(project, plan, afterMoves(moves))));
+        console.log(summary(verifyPlan(plan, afterMoves(moves))));
     } else {
-        const unchecked = applyPlan(project, plan);
+        const unchecked = applyPlan(plan);
         console.log(`Moved ${moves.moves.filter(move => !move.external).length} requested paths; verified ${plan.changes.length} affected source files.`);
         console.log(summary(unchecked));
     }

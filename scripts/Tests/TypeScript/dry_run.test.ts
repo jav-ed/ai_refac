@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { prepareMoves } from "../../TypeScript/moves";
-import { planMoves, verifyPlan } from "../../TypeScript/plan";
+import { planMoves, verifyPlan } from "../../TypeScript/Planning/plan";
 import { readProject } from "../../TypeScript/project";
-import { afterMoves } from "../../TypeScript/virtual";
+import { afterMoves } from "../../TypeScript/Planning/virtual";
 import { fixture } from "./fixture";
 
 type Fixture = ReturnType<typeof fixture>;
@@ -11,7 +11,7 @@ type Fixture = ReturnType<typeof fixture>;
 function dryRun(f: Fixture, pairs: [string, string][]): number {
     const moves = prepareMoves(f.root, pairs);
     const project = readProject(f.root);
-    return verifyPlan(project, planMoves(project, moves), afterMoves(moves));
+    return verifyPlan(planMoves(project, moves), afterMoves(moves));
 }
 
 /** The dry run and the real move must both refuse or both succeed, and the dry run writes nothing. */

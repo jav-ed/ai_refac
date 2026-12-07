@@ -266,7 +266,14 @@ async fn a_rename_that_shadows_another_declaration_is_refused_and_changes_nothin
     // extension would silently call the member.
     let message = refused(request(project.path(), HELPER, "undecorate", "decorate")).await;
 
-    assert!(message.contains("not faithful"), "{message}");
+    // The server can detect the clash before refac verifies the planned edits.
+    assert!(
+        message.contains("not faithful")
+            || message.contains(
+                "Cannot rename: Function 'decorate' is already declared in class 'Helper'"
+            ),
+        "{message}"
+    );
     assert_eq!(common::kotlin::snapshot(project.path()), before);
 }
 

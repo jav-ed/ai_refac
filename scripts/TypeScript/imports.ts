@@ -1,6 +1,7 @@
 import { Visitor, type CallExpression, type Expression, type ImportAttribute, type ObjectExpression } from "oxc-parser";
 import { cssReferences } from "./Embedded/css";
 import { partsOf } from "./Embedded/regions";
+import { isSiteUrl } from "./Embedded/templateUrls";
 import type { GlobPattern } from "./globs";
 import { looksLikeRootPath, type PathString } from "./strings";
 
@@ -52,7 +53,7 @@ export function collectImports(file: string, source: string): ModuleReference[] 
  * `Astro.glob` calls, the paths relative to the file that its frontmatter holds and, apart
  * from those, the strings of its code that may be root paths.
  */
-export function scanFile(file: string, source: string): { modules: ModuleReference[]; strings: PathString[]; globs: GlobPattern[]; paths: PathString[] } {
+export function scanFile(file: string, source: string, readPublicUrls = false, configStrings = false) {
     const references: ModuleReference[] = [];
     const strings: PathString[] = [];
     const globs: GlobPattern[] = [];
@@ -85,7 +86,9 @@ export function scanFile(file: string, source: string): { modules: ModuleReferen
         const value = node.type === "Literal" && typeof node.value === "string" ? node.value
             : node.type === "TemplateLiteral" && node.expressions.length === 0 ? node.quasis[0]!.value.cooked
             : undefined;
-        if (value && looksLikeRootPath(value)) strings.push({ value, start: node.start + shift, end: node.end + shift });
+        if (value && (configStrings || looksLikeRootPath(value) || (readPublicUrls && isSiteUrl(value)))) {
+            strings.push({ value, start: node.start + shift, end: node.end + shift });
+        }
     }
     // `import.meta.glob(patterns, options)` and `Astro.glob(patterns)`. With a `base` option the
     // patterns are relative to that folder, which is not read here, so they are left alone.
@@ -138,13 +141,13 @@ export function scanFile(file: string, source: string): { modules: ModuleReferen
             }
         },
     });
-    const parts = partsOf(file, source);
+    const parts = partsOf(file, source, readPublicUrls);
     for (const region of parts.code) {
         shift = region.shift;
         visitor.visit(region.program);
     }
     for (const style of parts.styles) {
-        for (const reference of cssReferences(style.text)) {
+        for (const reference of cssReferences(style.text, readPublicUrls)) {
             references.push({ value: reference.value, start: reference.start + style.shift, end: reference.end + style.shift, mode: "source", css: { quote: reference.quote } });
         }
     }
@@ -154,7 +157,11 @@ export function scanFile(file: string, source: string): { modules: ModuleReferen
     if (boundRequire && requireCall) throw new Error(`Cannot safely resolve locally bound require calls in ${file}; lexical require wrappers need explicit handling.`);
     // An import's own string is a module, not a root path.
     const taken = new Set([...references, ...globs].map(reference => reference.start));
-    return { modules: references.sort((a, b) => a.start - b.start), strings: strings.filter(item => !taken.has(item.start)), globs, paths: parts.paths };
+    return {
+        modules: references.sort((a, b) => a.start - b.start),
+        strings: strings.filter(item => !taken.has(item.start)),
+        globs, paths: parts.paths, urls: parts.urls, code: parts.code,
+    };
 }
 
 /** A path written inside the quotes of a stylesheet (or without any, in `url(...)`), without the quotes. */

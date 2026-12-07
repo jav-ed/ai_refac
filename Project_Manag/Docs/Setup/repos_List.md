@@ -44,6 +44,24 @@ Shallow clones of upstream projects kept under the gitignored `Repos/` folder at
   - URL: https://github.com/TanStack/router
   - Clone: `git clone --depth 1 https://github.com/TanStack/router Repos/tanstack-router`
 
+## TypeScript refactoring candidates
+
+- **tsrs**: Oxc's Rust port of TypeScript 7, pinned to the release candidate tested for symbol renames and import edits on file moves.
+  - URL: https://github.com/oxc-project/tsrs
+  - Clone: `git clone --depth 1 --branch v7.1.0-rc.1 https://github.com/oxc-project/tsrs Repos/tsrs`
+- **tsz**: independent Rust TypeScript compiler and language server, pinned to the release tested for symbol and file renames.
+  - URL: https://github.com/tsz-org/tsz
+  - Clone: `git clone --depth 1 --branch v0.1.75 https://github.com/tsz-org/tsz Repos/tsz`
+- **ts-rs**: source for Ben Favre's `tsc-rs` compiler and experimental language server, a comparison for semantic symbol rename.
+  - URL: https://github.com/benfavre/ts-rs
+  - Clone: `git clone --depth 1 https://github.com/benfavre/ts-rs Repos/ts-rs`
+- **ripide**: TypeScript refactoring CLI that combines TypeScript 7, Oxc and a Vue adapter, tested as a workflow comparison.
+  - URL: https://github.com/harlan-zw/ripide
+  - Clone: `git clone --depth 1 https://github.com/harlan-zw/ripide Repos/ripide`
+- **structural-refactor**: `sref` TypeScript CLI that combines Oxc indexing and ts-morph edits, tested as a workflow comparison.
+  - URL: https://github.com/artpar/structural-refactor
+  - Clone: `git clone --depth 1 https://github.com/artpar/structural-refactor Repos/structural-refactor`
+
 ## Public docs site references
 
 - **fumadocs**: documentation framework used by the public `Refac_Docs` site.

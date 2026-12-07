@@ -110,14 +110,15 @@ export function replacement(project: ProjectConfig, previous: string, importer: 
         if (!specifier.startsWith(head!) || !specifier.endsWith(tail)) continue;
         for (const value of values) {
             const absolute = path.resolve(base, value).replaceAll(path.sep, "/");
+            if (alias === specifier && !alias.includes("*") && (absolute === spelled || absolute === target)) return previous;
             const [start, end = ""] = absolute.split("*");
             if (alias.includes("*") && absolute.includes("*") && spelled.startsWith(start!) && spelled.endsWith(end)) {
                 return head + spelled.slice(start!.length, end ? -end.length : undefined) + tail + suffix;
             }
         }
     }
-    // A fixed alias cannot name its moved target without changing tsconfig.
-    // Use an explicit relative path, then require resolution verification.
+    // When no configured alias can name the target, use an explicit relative
+    // path and require resolution verification.
     let relative = path.relative(path.dirname(importer), spelled).replaceAll(path.sep, "/");
     if (!relative.startsWith(".")) relative = `./${relative}`;
     return relative + suffix;

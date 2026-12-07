@@ -118,7 +118,12 @@ pub async fn plan_refactor(req: RefactorRequest) -> Result<DryRun> {
             .values()
             .flat_map(|preview| preview.edits.keys().cloned())
             .collect();
-        if let Some(preview) = planned.get_mut("typescript") {
+        let key = if planned.contains_key("typescript") {
+            "typescript"
+        } else {
+            "markdown"
+        };
+        if let Some(preview) = planned.get_mut(key) {
             preview.notes.extend(mentions.scan(&edited));
         }
     }

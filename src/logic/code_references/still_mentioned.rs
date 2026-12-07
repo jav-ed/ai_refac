@@ -3,13 +3,11 @@
 //! The TypeScript engine rewrites the paths it can read in code, stylesheets
 //! and pages. Configuration and data files (`package.json` scripts, `tsconfig`
 //! entries, CI files, JSON and YAML data, a `justfile`) name paths too, and so
-//! does a URL like `/brand/logo.svg` for a file of `public/`. refac does not
-//! edit those, so after a move it lists the ones that still contain an old
-//! path, instead of leaving the break for the build to find.
+//! does a URL like `/brand/logo.svg` for a file of `public/`. After the
+//! format-aware edits, remaining old paths are listed for review.
 //!
-//! Only text that spells the whole path from the project root is a mention:
-//! `src/scripts/menu.ts` or `./src/scripts/menu.ts`, not `./menu` (which
-//! could be any file of that name).
+//! Project-root spellings such as `src/scripts/menu.ts` count. In data files
+//! the complete relative path from the file's directory counts too.
 
 use super::imports::Groups;
 use crate::drivers::typescript::files;
@@ -28,21 +26,20 @@ const TEXT_EXTENSIONS: &[&str] = &[
 const LARGEST_FILE: u64 = 1_000_000;
 const MOST_FILES_SHOWN: usize = 10;
 
-/// The old paths of a request, when the TypeScript engine takes part in it:
-/// it is the one that rewrites paths in code, so its limits are what this
-/// note makes visible. Taken before anything moves.
+/// The old paths of a request in a TypeScript or Astro project, taken before
+/// anything moves.
 pub(in crate::logic) fn collect_for(
     groups: &Groups,
     companion: &[(String, String)],
     root: Option<&Path>,
 ) -> Option<Mentions> {
     let involved = !companion.is_empty() || groups.iter().any(|(lang, ..)| lang == "typescript");
-    if !involved {
-        return None;
-    }
     let root = root
         .map(Path::to_path_buf)
         .or_else(|| std::env::current_dir().ok())?;
+    if !involved && !crate::logic::grouping::astro::project(&root) {
+        return None;
+    }
     let sources = groups
         .iter()
         .flat_map(|(_, files, _)| files.iter().map(|(source, _)| source));
@@ -116,16 +113,43 @@ impl Mentions {
                 let (_, folder) = &self.paths[hit.pattern().as_usize()];
                 names_the_path(&bytes, hit.start(), hit.end(), *folder)
             });
-            if let Some(hit) = hit {
+            if let Some(path) = hit
+                .map(|hit| self.paths[hit.pattern().as_usize()].0.clone())
+                .or_else(|| self.relative_data_path(&file, &bytes))
+            {
                 let shown = file.strip_prefix(&self.root).unwrap_or(&file);
-                found.push((
-                    shown.to_string_lossy().replace('\\', "/"),
-                    self.paths[hit.pattern().as_usize()].0.clone(),
-                ));
+                found.push((shown.to_string_lossy().replace('\\', "/"), path));
             }
         }
         found.sort();
         Ok(found)
+    }
+
+    fn relative_data_path(&self, file: &Path, bytes: &[u8]) -> Option<String> {
+        if !matches!(
+            file.extension().and_then(|ext| ext.to_str()),
+            Some("json" | "jsonc" | "json5" | "yaml" | "yml" | "toml")
+        ) {
+            return None;
+        }
+        let dir = file.parent()?;
+        self.paths.iter().find_map(|(name, folder)| {
+            if name.starts_with('/') {
+                return None;
+            }
+            let relative = pathdiff::diff_paths(self.root.join(name), dir)?;
+            let relative = relative.to_string_lossy().replace('\\', "/");
+            let written = if relative.starts_with("../") {
+                relative
+            } else {
+                format!("./{relative}")
+            };
+            let pattern = AhoCorasick::new([&written]).ok()?;
+            pattern
+                .find_iter(bytes)
+                .any(|hit| names_the_path(bytes, hit.start(), hit.end(), *folder))
+                .then_some(written)
+        })
     }
 }
 

@@ -140,6 +140,10 @@ async fn helper_command() -> Result<tokio::process::Command> {
             "oxc-resolver",
             "typescript",
             "@astrojs/compiler-rs",
+            "micromark",
+            "github-slugger",
+            "picomatch",
+            "yaml",
         ],
     )
     .await?;

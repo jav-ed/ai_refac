@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import ts from "typescript";
-import { within, type MoveSet } from "./moves";
+import { within, type MoveSet } from "../moves";
 
 /**
  * The project's files as they will be once the moves are done, for the

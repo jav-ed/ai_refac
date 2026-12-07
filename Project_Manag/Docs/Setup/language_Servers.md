@@ -52,8 +52,8 @@ A place counts only when the server there runs: refac executes its version comma
 | :--- | :--- | :--- | :--- | :--- |
 | Go | gopls | `REFAC_GOPLS` | `$GOBIN`, `$GOPATH/bin`, `~/go/bin` | `go install golang.org/x/tools/gopls@latest` |
 | Rust | rust-analyzer | `REFAC_RUST_ANALYZER` | `$CARGO_HOME/bin`, `~/.cargo/bin` | `rustup component add rust-analyzer` (inside the project when it pins a toolchain) |
-| Python | basedpyright | `REFAC_PYTHON_SERVER` | the project's `.venv/bin` and `venv/bin`, `~/.local/bin` | `pip install basedpyright` (or `pipx`, `uv tool`) |
-| Dart | the SDK's `dart language-server` | `REFAC_DART` | `$FLUTTER_ROOT/bin/cache/dart-sdk/bin` | Dart SDK from dart.dev; Flutter ships its own |
+| Python | basedpyright | `REFAC_PYTHON_SERVER` | the project's `.venv/bin` and `venv/bin`, `~/.local/bin` | `pip install basedpyright`, `pipx install basedpyright`, or `uv tool install basedpyright` |
+| Dart | the SDK's `dart language-server` | `REFAC_DART` | `$FLUTTER_ROOT/bin/cache/dart-sdk/bin` | Install the [Dart SDK](https://dart.dev/get-dart) and put its `bin` on `PATH`. Flutter includes its own copy. |
 | Kotlin | JetBrains Kotlin language server | `REFAC_KOTLIN_SERVER` (the unpacked folder) | nowhere | download and checksum, see [Kotlin server setup](kotlin_Server.md) |
 | TypeScript / JavaScript | TypeScript 7 native engine, bundled | none | installed by refac on first use | only Bun has to be present |
 
@@ -77,4 +77,12 @@ The Kotlin cost is the server start (Gradle import and indexing, 20 to 45 second
 
 `refac doctor` is the quick check. The tests that need a server are `#[ignore]`d and print the same explanation when it is missing, so `cargo test --test rename go:: -- --ignored` on a machine without gopls fails with the install steps instead of a cryptic error. `tests/cli/doctor.rs` runs the real binary with an empty `PATH` and an empty `HOME` and needs nothing installed.
 
-Python file moves use other tools (Rope, Pyrefly); `refac move` on a Python batch with neither says so. `refac doctor python` is about the rename server.
+### Python file moves
+
+| Tool | Verified version | Install into the local virtual environment |
+| :--- | :--- | :--- |
+| Rope | 1.16.0 | `uv pip install --python .venv/bin/python 'rope==1.16.0'` |
+
+For Rope, `refac move` uses `.venv/bin/python` relative to the directory where you run the command. If that interpreter is absent, refac uses `python3` from `PATH`. In that case, install Rope where that `python3` can import it and verify with `python3 -c 'import rope'`. `--project-path` selects the files being moved.
+
+Refac tries Pyrefly when Rope is unavailable or fails. `refac doctor python` checks basedpyright for symbol rename.

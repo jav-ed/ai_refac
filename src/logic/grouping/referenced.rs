@@ -41,7 +41,7 @@ const GLOB_CALLS: &[&str] = &["import.meta.glob", "Astro.glob"];
 
 /// The files the TypeScript engine reads for imports.
 const CODE_EXTENSIONS: &[&str] = &[
-    "ts", "tsx", "js", "jsx", "mts", "cts", "mjs", "cjs", "astro", "mdx", "md", "css",
+    "ts", "tsx", "js", "jsx", "mts", "cts", "mjs", "cjs", "astro", "mdx", "md", "markdown", "css",
 ];
 
 /// The pairs of the `markdown` batch that code uses.
@@ -62,16 +62,27 @@ pub(super) fn used_pairs(batch_map: &HashMap<String, Pairs>, root: Option<&Path>
 /// folder.
 fn used_by_code(pairs: &[(String, String)], root: Option<&Path>) -> Result<Vec<bool>> {
     let mut used = vec![false; pairs.len()];
+    let scan_root = match root {
+        Some(root) => root.to_path_buf(),
+        None => std::env::current_dir().context("Cannot read the current directory")?,
+    };
+    let astro = super::astro::project(&scan_root);
     // Which pairs each name belongs to: every file name, and the name of a
     // moved folder itself (code names a folder, not its files, in a path).
     let mut owners: HashMap<String, Owner> = HashMap::new();
     for (index, (source, _)) in pairs.iter().enumerate() {
         let path = resolve(Path::new(source), root);
+        if astro && super::astro::markdown_needs_helper(&scan_root.join(&path), &scan_root)? {
+            used[index] = true;
+        }
         for entry in WalkDir::new(&path) {
             let entry = entry.with_context(|| format!("Cannot read inside {}", path.display()))?;
             let folder = entry.depth() == 0 && entry.file_type().is_dir();
             if !folder && !entry.file_type().is_file() {
                 continue;
+            }
+            if astro && Text::of(entry.path()) == Text::Page {
+                used[index] = true;
             }
             if has_own_imports(entry.path())? {
                 used[index] = true;
@@ -96,11 +107,12 @@ fn used_by_code(pairs: &[(String, String)], root: Option<&Path>) -> Result<Vec<b
         .collect();
     let automaton = AhoCorasick::new(&patterns)
         .context("Cannot search the code for the requested file names")?;
-    let scan_root = match root {
-        Some(root) => root.to_path_buf(),
-        None => std::env::current_dir().context("Cannot read the current directory")?,
-    };
-    for file in files::find(&scan_root, CODE_EXTENSIONS)? {
+    let mut callers = files::find(&scan_root, CODE_EXTENSIONS)?;
+    let tsconfig = scan_root.join("tsconfig.json");
+    if tsconfig.is_file() {
+        callers.push(tsconfig);
+    }
+    for file in callers {
         // Bytes, not text: a file that is not UTF-8 may still use a name, and
         // the engine reports it precisely if it cannot read it.
         let bytes =
@@ -155,7 +167,7 @@ impl Text {
     fn of(file: &Path) -> Self {
         match extension(file).as_str() {
             "css" => Self::Stylesheet,
-            "md" | "mdx" => Self::Page,
+            "md" | "mdx" | "markdown" => Self::Page,
             _ => Self::Code,
         }
     }
@@ -185,7 +197,10 @@ fn ends_a_path(text: &[u8], start: usize, end: usize, kind: Text, folder: bool) 
         && matches!(after, Some(b')' | b' ' | b'?' | b'#'));
     let line_end = kind == Text::Page
         && before == Some(&b'/')
-        && matches!(after, None | Some(b'\n' | b'\r' | b' '));
+        && matches!(
+            after,
+            None | Some(b'\n' | b'\r' | b' ' | b',' | b']' | b'}')
+        );
     quoted || unquoted || line_end
 }
 
@@ -231,16 +246,19 @@ fn frontmatter_has_relative_path(text: &str) -> bool {
     let Some(close) = lines[1..].iter().position(|line| line.trim_end() == "---") else {
         return false;
     };
+    // Flow collections and block scalars can put the path anywhere on a line.
+    // The YAML reader verifies the value and the target before editing.
     lines[1..=close].iter().any(|line| {
-        let mut value = line.trim_start();
-        while let Some(rest) = value.strip_prefix("- ") {
-            value = rest.trim_start();
-        }
-        if let Some((_, rest)) = value.split_once(": ") {
-            value = rest.trim_start();
-        }
-        let value = value.trim_start_matches(['"', '\'']);
-        value.starts_with("./") || value.starts_with("../")
+        line.match_indices("./").any(|(start, _)| {
+            let prefix = &line[..start];
+            let before = prefix.strip_suffix('.').unwrap_or(prefix).as_bytes().last();
+            before.is_none_or(|byte| {
+                matches!(
+                    byte,
+                    b' ' | b'\t' | b'"' | b'\'' | b':' | b',' | b'[' | b'{'
+                )
+            })
+        })
     })
 }
 

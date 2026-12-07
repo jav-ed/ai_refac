@@ -8,15 +8,16 @@ const IDENTIFIER_CHARACTER = /[\w-]/;
  * and `@import "..."`. Comments and strings that are not such an argument are
  * skipped, so a path that is only mentioned is not a reference.
  *
- * Addresses, site-root paths, `#fragments`, `data:` URIs and anything built by
+ * Addresses, `#fragments`, `data:` URIs and anything built by
  * a preprocessor (`$var`, `#{...}`, `@{...}`, `var(...)`) are not paths of this
  * file and are left out. A path with a CSS escape is an error: it cannot be
  * edited without decoding it, and skipping it would leave it behind unnoticed.
+ * Site-root URLs are passed to the public-file planner.
  */
-export function cssReferences(text: string): CssReference[] {
+export function cssReferences(text: string, readPublicUrls = false): CssReference[] {
     const found: CssReference[] = [];
     function add(value: string, start: number, quote: string) {
-        if (!isLocalPath(value)) return;
+        if (!isLocalPath(value, readPublicUrls)) return;
         if (value.includes("\\")) throw new Error(`Cannot move a CSS path with an escape: ${JSON.stringify(value)}`);
         found.push({ value, start, end: start + value.length, quote });
     }
@@ -77,7 +78,7 @@ function endOfString(text: string, from: number): number {
     return text.length;
 }
 
-function isLocalPath(value: string): boolean {
-    if (!value || /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(value)) return false;
+function isLocalPath(value: string, readPublicUrls: boolean): boolean {
+    if (!value || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value) || (!readPublicUrls && value.startsWith("/"))) return false;
     return !/[$]|#\{|@\{|var\(|\{|\}/.test(value);
 }

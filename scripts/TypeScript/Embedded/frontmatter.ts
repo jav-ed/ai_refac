@@ -1,4 +1,4 @@
-import type { Span } from "./parse";
+import { yamlScalars } from "./yaml";
 
 export interface Line { text: string; start: number; }
 
@@ -26,28 +26,23 @@ export function frontmatterEnd(file: string, lines: Line[], strict: boolean): nu
     return 0;
 }
 
-// One YAML line that holds a scalar: `key: value`, `- value`, `- key: value`, plain or quoted, with an optional comment.
-const SCALAR = /^(?<lead>\s*(?:-\s+)*(?:[^\s:#"'[\]{}][^:#"']*:\s+)?)(?:"(?<double>[^"\\]*)"|'(?<single>[^']*)'|(?<plain>[^\s"'#[\]{}][^#]*?))\s*(?:#.*)?$/;
-
 /**
- * The values of a frontmatter that are written as paths relative to the file (`./` or `../`),
- * such as the `image: ../assets/hero.webp` of a content collection. A span is the path alone,
- * without its quotes. A value that is no such path is not read; whether it names a file is the
- * planner's question.
+ * The YAML before the closing fence. Scalar offsets still point into the whole page.
  */
-export function frontmatterPaths(file: string, source: string, strict: boolean): Span[] {
+export function frontmatterText(file: string, source: string, strict: boolean) {
     const lines = splitLines(source);
     const end = frontmatterEnd(file, lines, strict);
-    const found: Span[] = [];
-    for (let index = 1; index < end - 1; index++) {
-        const { text, start: lineStart } = lines[index]!;
-        const groups = SCALAR.exec(text)?.groups;
-        if (!groups) continue;
-        const quoted = groups.double !== undefined || groups.single !== undefined;
-        const value = groups.double ?? groups.single ?? groups.plain!;
-        if (!/^\.{1,2}\//.test(value)) continue;
-        const start = lineStart + groups.lead!.length + (quoted ? 1 : 0);
-        found.push({ value, start, end: start + value.length });
-    }
-    return found;
+    if (!end) return undefined;
+    const start = lines[1]!.start;
+    return { text: source.slice(start, lines[end - 1]!.start), start };
+}
+
+export function frontmatterScalars(file: string, source: string, strict: boolean) {
+    const block = frontmatterText(file, source, strict);
+    return block ? yamlScalars(file, block.text, block.start) : [];
+}
+
+export function frontmatterPaths(file: string, source: string, strict: boolean) {
+    // The source scalar of an alias is edited once, keeping the anchor and all its aliases.
+    return frontmatterScalars(file, source, strict).filter(item => !item.alias && /^\.{1,2}\//.test(item.value));
 }

@@ -6,9 +6,18 @@ import * as path from "node:path";
 // ago counts). Returns undefined when `root` is not inside a git work tree, because then nothing
 // says what is ignored. Any other git failure is an error: guessing would scan the wrong files.
 export function unignoredFiles(root: string): Set<string> | undefined {
-    let result: ReturnType<typeof Bun.spawnSync>;
+    const result = runGit(root);
+    if (result.exitCode !== 0) {
+        const message = result.stderr.toString().trim();
+        if (/not a git repository/.test(message)) return undefined;
+        throw new Error(`Cannot list the files of ${root}: \`git ls-files\` failed with exit code ${result.exitCode}: ${message}`);
+    }
+    return new Set(result.stdout.toString().split("\0").filter(Boolean).map(file => path.resolve(root, file)));
+}
+
+function runGit(root: string) {
     try {
-        result = Bun.spawnSync(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], {
+        return Bun.spawnSync(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], {
             cwd: root,
             // The "not a git repository" check below reads git's English message.
             env: { ...process.env, LC_ALL: "C" },
@@ -16,12 +25,6 @@ export function unignoredFiles(root: string): Set<string> | undefined {
             stderr: "pipe",
         });
     } catch (error) {
-        throw new Error(`Cannot list the files of ${root}: ${root}/tsconfig.json is missing, so refac asks git which files the project ignores, and git did not start (${error}). Install git or add a tsconfig.json to the project root.`);
+        throw new Error(`Cannot list the unignored files of ${root}: git did not start (${error}). Install git and retry.`);
     }
-    if (result.exitCode !== 0) {
-        const message = result.stderr.toString().trim();
-        if (/not a git repository/.test(message)) return undefined;
-        throw new Error(`Cannot list the files of ${root}: ${root}/tsconfig.json is missing, so refac asks git which files the project ignores, and \`git ls-files\` failed with exit code ${result.exitCode}: ${message}`);
-    }
-    return new Set(result.stdout.toString().split("\0").filter(Boolean).map(file => path.resolve(root, file)));
 }
