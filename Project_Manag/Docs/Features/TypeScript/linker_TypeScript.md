@@ -10,7 +10,7 @@ Point `--project-path` at the package owning `tsconfig.json`. TypeScript reads c
 
 ## Astro and MDX
 
-`.astro` components and `.mdx` pages are read by the same engine: their imports are moved and fixed like those of `.ts` files, pages and pictures that code imports are fixed before the Markdown driver moves them, and a rename reaches `.astro` files with `--astro`. See [Astro and MDX](astro_And_Mdx.md).
+Move support covers Astro and MDX imports, public asset URLs, literal content-collection IDs, YAML frontmatter, and exact paths in recognized Astro data sources. Directory moves also repair JSONC project coverage and aliases. The Markdown driver moves pages and pictures after the TypeScript helper plans their Astro references. Symbol rename reaches `.astro` with `--astro`. [Astro and MDX](astro_And_Mdx.md)
 
 ## Symbol rename
 
@@ -19,7 +19,9 @@ Point `--project-path` at the package owning `tsconfig.json`. TypeScript reads c
 ## Implementation owners
 
 - [CLI entry](../../../../scripts/ts_refactor.ts): argument parsing and error reporting.
-- [TypeScript modules](../../../../scripts/TypeScript/): `project.ts` reads config; `imports.ts` collects literal spans; `Embedded/` reads the code inside `.astro` and `.mdx` files (`astro.ts`, `mdx.ts`, one entry point `regions.ts`); `resolver.ts` resolves and spells paths; `moves.ts` validates requests, including the `--external` moves another tool carries out; `plan.ts` plans and verifies the batch; `apply.ts` owns filesystem changes and rollback; `users.ts` finds the component files a rename would leave behind.
+- `project.ts` reads project coverage and `imports.ts` collects module and literal spans. The embedded readers handle Astro, MDX, CSS, Markdown and YAML. [TypeScript helper](../../../../scripts/TypeScript/)
+- The Astro readers handle public URLs, content collections and known data sources. The config readers handle JSONC path edits. [Astro readers](../../../../scripts/TypeScript/Astro/) · [Config readers](../../../../scripts/TypeScript/Config/)
+- The planner combines and verifies edits against the files as they will be after the move. The apply phase owns writes and rollback. `users.ts` finds component users that a symbol rename would leave behind. [Move planning and apply](../../../../scripts/TypeScript/Planning/)
 - [Rename driver](../../../../src/drivers/typescript/rename.rs): request validation, limits, and orchestration. Its folder holds one file per job: `engine.rs` finds the native binary and runs the config pre-flight, `components.rs` refuses a rename that `.astro` or `.mdx` files would not follow, `session.rs` speaks the language-server protocol, `locate.rs` finds candidate occurrences, `plan.rs` resolves them to one symbol and collects edits, `verify.rs` runs the in-memory references check, `edits.rs` converts and applies edits, and `apply.rs` writes with rollback.
 - [Behavior tests](../../../../scripts/Tests/TypeScript/): syntax, paths, batches, safety, and a 3,005-file stress fixture.
 - [Rename tests](../../../../tests/typescript/rename.rs): 19 CLI tests on `tests/fixtures/typescript/rename_project`, including the clash, shadow-capture, UTF-8, BOM, and config-rejection cases.
@@ -29,17 +31,17 @@ Point `--project-path` at the package owning `tsconfig.json`. TypeScript reads c
 
 Supported forms include imports, re-exports, side-effect imports, literal dynamic imports, CommonJS `require`, TypeScript import-equals, import types, and resolved module augmentations. No-substitution template literals are supported. Node ESM/CommonJS conditions and explicit `resolution-mode` attributes use TypeScript's resolver. Asset imports preserve query and fragment suffixes.
 
-Aliases in `compilerOptions.paths` retain their spelling when the destination fits the same alias. Fixed aliases or moves outside an alias become explicit relative imports; tsconfig mappings themselves are not edited. Resolution is checked after all moves against each previously resolved target in affected files. A normal apply or verification error restores edited bytes and moved paths; rollback failure is reported explicitly.
+Aliases in `compilerOptions.paths` retain their spelling when the destination fits the same alias. Exact `paths` values and glob prefixes in the owning `tsconfig.json` follow moved paths, along with `include` and `exclude`. When the resulting alias cannot reach the target, refac writes a relative import. Resolution is checked after all moves against each previously resolved target in affected files. A normal apply or verification error restores edited bytes and moved paths; rollback failure is reported explicitly.
 
 ## Dry run (`move --dry-run`)
 
-`scripts/ts_refactor.ts` builds the whole plan (every moved file, every rewritten specifier) before it writes anything; with `--dry-run` it prints that plan as one JSON line (`moves`, `files` with the number of rewritten specifiers, and `unchecked`) and stops. The check that each rewritten specifier resolves from the new place also runs in a dry run: `scripts/TypeScript/virtual.ts` (`afterMoves`) gives the resolver a model of the files as they will be after the moves (a moved file exists at its target and no longer at its source), so a move whose new place another module answers (`src/old.ts` to `src/lib/index.ts` next to a `src/lib.ts`) is refused in the dry run with the message of the real move. The asset resolver reads the real disk, so an asset import is checkable only when it is written relative to the importer; a rewritten import of an asset through an alias is counted in `unchecked` and named in a note, and the real move checks it.
+`scripts/ts_refactor.ts` builds the whole plan (every moved file, every rewritten specifier) before it writes anything; with `--dry-run` it prints that plan as one JSON line (`moves`, `files` with the number of rewritten specifiers, and `unchecked`) and stops. The check that each rewritten specifier resolves from the new place also runs in a dry run: `scripts/TypeScript/Planning/virtual.ts` (`afterMoves`) gives the resolver a model of the files as they will be after the moves (a moved file exists at its target and no longer at its source), so a move whose new place another module answers (`src/old.ts` to `src/lib/index.ts` next to a `src/lib.ts`) is refused in the dry run with the message of the real move. The asset resolver reads the real disk, so an asset import is checkable only when it is written relative to the importer; a rewritten import of an asset through an alias is counted in `unchecked` and named in a note, and the real move checks it.
 
 ## Key limits
 
 - **Coverage:** callers must be in the owning tsconfig. Project references are rejected until cross-project planning is supported.
 - **Unsupported ambiguity:** malformed source/config, symlink move paths, overlapping requests, locally rebound `require` calls, and unresolved outgoing relative imports fail explicitly.
-- **Manual audit:** computed module paths, arbitrary strings, JSDoc/triple-slash comments, framework path conventions, and package/config metadata are not rewritten. Search for old paths and run the target project's typecheck/build.
+- **Manual audit:** computed module paths, arbitrary strings, JSDoc/triple-slash comments, and framework path conventions beyond the documented readers need manual review. Search for old paths and run the target project's typecheck/build.
 - **Batch size:** at most 30 contained TypeScript/JavaScript source files, counted before mutation.
 - **Process limits:** the Rust supervisor terminates and reaps the helper after 5 minutes or sampled RSS above 4 GiB. RSS is sampled every 100 ms, so brief overshoot is possible. `REFAC_TYPESCRIPT_MAX_RSS_MB` sets a positive integer MiB threshold. Cancellation also terminates the child. Process termination or a crash can interrupt rollback: inspect the working tree before retrying.
 

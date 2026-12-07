@@ -2,9 +2,9 @@ import { afterEach } from "bun:test";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { applyPlan } from "../../TypeScript/apply";
+import { applyPlan } from "../../TypeScript/Planning/apply";
 import { prepareMoves } from "../../TypeScript/moves";
-import { planMoves } from "../../TypeScript/plan";
+import { planMoves } from "../../TypeScript/Planning/plan";
 import { readProject } from "../../TypeScript/project";
 
 const roots: string[] = [];
@@ -27,7 +27,7 @@ export function fixture(config: unknown = { compilerOptions: { module: "esnext",
             const moves = prepareMoves(root, pairs, external);
             const project = readProject(root);
             const plan = planMoves(project, moves);
-            applyPlan(project, plan);
+            applyPlan(plan);
             return plan;
         },
         snapshot() {

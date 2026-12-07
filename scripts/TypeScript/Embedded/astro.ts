@@ -1,6 +1,7 @@
 import { parse } from "@astrojs/compiler-rs";
 import type { Program } from "oxc-parser";
 import type { Parts, Span } from "./parse";
+import { templateUrls } from "./templateUrls";
 
 /**
  * What an `.astro` file holds that names other files: the code (the
@@ -12,10 +13,10 @@ import type { Parts, Span } from "./parse";
  * the `src` as an import of the file. Every other script (`is:inline`, `type`,
  * `async`, `define:vars`, `lang`) reaches the browser as written, so a path in
  * it is a URL of the page, not a path from this file, and moving a file must not
- * touch it. The other `src`, `href` and `poster` attributes of the template are
- * URLs too: Astro copies them as they are.
+ * touch it. A site-root URL that reaches a moved public file is planned
+ * separately from a module or a URL relative to the rendered page.
  */
-export function astroParts(file: string, source: string): Parts {
+export function astroParts(file: string, source: string, readPublicUrls: boolean): Parts {
     const { ast, diagnostics } = parse(source);
     const errors = diagnostics.filter(diagnostic => diagnostic.severity === "error");
     if (errors.length) {
@@ -26,7 +27,11 @@ export function astroParts(file: string, source: string): Parts {
     if (ast.frontmatter) programs.push(ast.frontmatter.program);
     const specifiers: Span[] = [];
     bundledScripts(ast.body, programs, specifiers);
-    return { code: programs.map(program => ({ program, shift: 0 })), styles: styleBlocks(ast.body, source), specifiers, paths: [] };
+    return {
+        code: programs.map(program => ({ program, shift: 0 })),
+        styles: styleBlocks(ast.body, source), specifiers, paths: [],
+        urls: readPublicUrls ? templateUrls(ast.body) : undefined,
+    };
 }
 
 interface Attribute {

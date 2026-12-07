@@ -1,4 +1,6 @@
 import { parseSync, type Program } from "oxc-parser";
+import type { TemplateUrl } from "./templateUrls";
+import type { ScalarValue } from "./yaml";
 
 /**
  * A piece of JavaScript or TypeScript that sits inside a file, already parsed.
@@ -18,7 +20,7 @@ export interface Span { value: string; start: number; end: number; }
  * written as attribute values of the template (the span includes the quotes, as for a string in
  * code) and the paths relative to the file that its frontmatter holds (the span is the path alone).
  */
-export interface Parts { code: Region[]; styles: TextRegion[]; specifiers: Span[]; paths: Span[]; }
+export interface Parts { code: Region[]; styles: TextRegion[]; specifiers: Span[]; paths: ScalarValue[]; urls?: TemplateUrl[]; }
 
 /** Parses a whole script file. `file` decides the language (.ts, .tsx, .js, ...). */
 export function parseCode(file: string, source: string): Program {

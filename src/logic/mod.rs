@@ -122,10 +122,13 @@ pub async fn handle_refactor(req: RefactorRequest) -> Result<String> {
     }
 
     if let Some(mentions) = mentions
-        && !moved.is_empty()
+        && let Some(language) = moved
+            .get_key_value("typescript")
+            .or_else(|| moved.first_key_value())
+            .map(|(name, _)| name)
     {
         notes
-            .entry("typescript".to_string())
+            .entry(language.clone())
             .or_default()
             .extend(mentions.scan(&HashSet::new()));
     }

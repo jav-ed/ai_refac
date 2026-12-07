@@ -20,6 +20,7 @@ const COMPONENT_EXTENSIONS: ts.FileExtensionInfo[] = [
     { extension: ".css", isMixedContent: false, scriptKind: ts.ScriptKind.Deferred },
     // A page names files in its frontmatter.
     { extension: ".md", isMixedContent: true, scriptKind: ts.ScriptKind.Deferred },
+    { extension: ".markdown", isMixedContent: true, scriptKind: ts.ScriptKind.Deferred },
 ];
 
 export function readProject(root: string): ProjectConfig {
@@ -52,5 +53,5 @@ export function readProject(root: string): ProjectConfig {
 }
 
 export function isSource(file: string): boolean {
-    return /\.(?:[cm]?[jt]sx?|astro|mdx?|css)$/.test(file);
+    return /\.(?:[cm]?[jt]sx?|astro|mdx?|markdown|css)$/.test(file);
 }

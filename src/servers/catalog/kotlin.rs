@@ -25,10 +25,10 @@ pub static KOTLIN: Server = Server {
         hint: "install a JDK, for example from https://adoptium.net",
     }],
     install: &[
-        "curl -LO https://download.jetbrains.com/language-server/kotlin-server/263.7084.0/kotlin-server-263.7084.0.tar.gz",
-        "echo \"ae0c4b01e17ab73a4a5227a78ea99e6dcbe3e499600315b22759a4e4cddd11df  kotlin-server-263.7084.0.tar.gz\" | sha256sum -c -",
-        "mkdir -p ~/.local/share/refac && tar -xzf kotlin-server-263.7084.0.tar.gz -C ~/.local/share/refac",
-        "export REFAC_KOTLIN_SERVER=~/.local/share/refac/kotlin-server-263.7084.0   (add it to the shell profile; there is no automatic download)",
+        "curl -LO https://download.jetbrains.com/language-server/kotlin-server/271.3588.0/kotlin-server-271.3588.0.tar.gz",
+        "echo \"0232cf959ff59e138c7ce2e8665018ca4622cad1088d63aa727e5b4f6ce73717  kotlin-server-271.3588.0.tar.gz\" | sha256sum -c -",
+        "mkdir -p ~/.local/share/refac && tar -xzf kotlin-server-271.3588.0.tar.gz -C ~/.local/share/refac",
+        "export REFAC_KOTLIN_SERVER=~/.local/share/refac/kotlin-server-271.3588.0   (add it to the shell profile; there is no automatic download)",
         "Android projects also need the Android SDK: export ANDROID_HOME=/path/to/android-sdk",
         "This server is published as early-access builds that stop starting about four weeks after their release. When it says \"has expired\", or the build above has expired too, read how to replace it: https://github.com/jav-ed/ai_refac/blob/main/Project_Manag/Docs/Setup/kotlin_Server.md",
     ],
@@ -38,9 +38,9 @@ pub static KOTLIN: Server = Server {
 mod tests {
     use super::*;
 
-    const BUILD: &str = "263.7084.0";
-    const URL: &str = "https://download.jetbrains.com/language-server/kotlin-server/263.7084.0/kotlin-server-263.7084.0.tar.gz";
-    const SHA256: &str = "ae0c4b01e17ab73a4a5227a78ea99e6dcbe3e499600315b22759a4e4cddd11df";
+    const BUILD: &str = "271.3588.0";
+    const URL: &str = "https://download.jetbrains.com/language-server/kotlin-server/271.3588.0/kotlin-server-271.3588.0.tar.gz";
+    const SHA256: &str = "0232cf959ff59e138c7ce2e8665018ca4622cad1088d63aa727e5b4f6ce73717";
 
     #[test]
     fn the_install_steps_name_the_verified_build_download() {
