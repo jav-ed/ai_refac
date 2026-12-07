@@ -78,6 +78,11 @@ pub trait Language: Sync {
         None
     }
 
+    /// What to report when the server recognizes the symbol and refuses the edit.
+    fn symbol_refusal_message(&self, _symbol: &str, _new_name: &str, reason: &str) -> String {
+        format!("Cannot rename: {reason}")
+    }
+
     /// Which edits of one file the language expects outside every reference
     /// of the symbol: the symbol in a doc comment, an import line the server
     /// does not list as a reference. Every other edit outside a reference

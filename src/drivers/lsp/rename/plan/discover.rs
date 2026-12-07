@@ -6,8 +6,7 @@ use crate::drivers::lsp::rename::plan::edits::{
     Change, FileEdits, PlannedFile, parse_changes, plan_files,
 };
 use crate::drivers::lsp::rename::plan::family;
-use crate::drivers::lsp::rename::server::RenameServer;
-use crate::drivers::lsp::session::RpcError;
+use crate::drivers::lsp::rename::server::{RenameServer, refuse_or};
 use crate::drivers::lsp::text::TextIndex;
 use crate::drivers::symbol::scan::Occurrence;
 use anyhow::{Context, Result, bail};
@@ -142,12 +141,18 @@ pub async fn discover(
         ));
     }
     match candidates.len() {
-        0 => bail!(
-            "Cannot rename: {}",
-            symbol_refusal
-                .or(refusal)
-                .unwrap_or_else(|| "the server found no renameable symbol".into())
-        ),
+        0 => match symbol_refusal {
+            Some(reason) => bail!(
+                "{}",
+                language.symbol_refusal_message(symbol, new_name, &reason)
+            ),
+            None => bail!(
+                "Cannot rename: {}",
+                refusal
+                    .as_deref()
+                    .unwrap_or("the server found no renameable symbol")
+            ),
+        },
         1 => Ok(candidates.remove(0).0),
         _ => bail!(
             "{}",
@@ -159,20 +164,6 @@ pub async fn discover(
                     .collect::<Vec<_>>()
             )
         ),
-    }
-}
-
-/// An error answer from the server is a refusal to report; a broken
-/// connection is not.
-pub(in crate::drivers::lsp::rename) fn refuse_or(
-    answer: Result<Value>,
-) -> Result<std::result::Result<Value, String>> {
-    match answer {
-        Ok(value) => Ok(Ok(value)),
-        Err(error) => match error.downcast_ref::<RpcError>() {
-            Some(rpc) => Ok(Err(rpc.message.clone())),
-            None => Err(error),
-        },
     }
 }
 

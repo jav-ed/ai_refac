@@ -40,7 +40,8 @@ async fn read(mut pipe: impl AsyncRead + Unpin) -> std::io::Result<Vec<u8>> {
 }
 
 pub(super) async fn memory_limit(pid: Pid, limit: u64) -> Result<()> {
-    let mut system = System::new();
+    let mut system =
+        System::new().context("Could not initialize TypeScript helper RAM monitoring")?;
     let mut interval = tokio::time::interval(Duration::from_millis(100));
     loop {
         interval.tick().await;
@@ -64,9 +65,20 @@ pub(super) async fn memory_limit(pid: Pid, limit: u64) -> Result<()> {
 }
 
 pub(super) async fn run(command: &mut Command, limits: Limits) -> Result<Output> {
+    // sysinfo's unsupported backend reports no processes, which would let
+    // the helper run without an RSS limit.
     anyhow::ensure!(
-        sysinfo::IS_SUPPORTED_SYSTEM,
-        "TypeScript helper RAM monitoring is unsupported on this operating system"
+        cfg!(any(
+            target_os = "android",
+            target_os = "freebsd",
+            target_os = "ios",
+            target_os = "linux",
+            target_os = "macos",
+            target_os = "netbsd",
+            target_os = "windows",
+        )),
+        "TypeScript helper RAM monitoring is unsupported on {}",
+        std::env::consts::OS
     );
     // Dropping a timed-out output() future does not stop its process. Keep the
     // child handle so failures explicitly kill AND reap it; cancellation kills too.

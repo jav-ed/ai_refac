@@ -21,7 +21,7 @@ mod exit;
 mod protocol;
 
 pub use protocol::RpcError;
-use protocol::read_message;
+use protocol::{call, read_message};
 
 pub struct SessionConfig<'a> {
     /// Name used in error messages, for example "TypeScript native engine".
@@ -169,8 +169,7 @@ impl LspSession {
     }
 
     pub async fn notify(&mut self, method: &str, params: Value) -> Result<()> {
-        self.send(json!({ "jsonrpc": "2.0", "method": method, "params": params }))
-            .await
+        self.send(call(method, params)).await
     }
 
     /// Send a request and wait for its answer. An error answer is returned as
@@ -178,8 +177,9 @@ impl LspSession {
     pub async fn request(&mut self, method: &str, params: Value) -> Result<Value> {
         let id = self.next_id;
         self.next_id += 1;
-        self.send(json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params }))
-            .await?;
+        let mut request = call(method, params);
+        request["id"] = json!(id);
+        self.send(request).await?;
         loop {
             let Some(message) = self.incoming.recv().await else {
                 return Err(self
