@@ -52,6 +52,16 @@ pub fn driver_for(lang: &str) -> Result<Box<dyn RefactorDriver>> {
 pub fn language_of(source: &str, root: Option<&Path>) -> Result<Option<&'static str>> {
     let path = Path::new(source);
     let resolved = resolve(path, root);
+    let project_root = root
+        .map(Path::to_path_buf)
+        .map(Ok)
+        .unwrap_or_else(std::env::current_dir)?;
+    if super::astro::public(&project_root.join(&resolved), &project_root)
+        && super::astro::project(&project_root)
+    {
+        // Astro copies public resources verbatim, regardless of their extension.
+        return Ok(Some("markdown"));
+    }
     if resolved.is_dir() {
         if has_direct_typescript_file(&resolved) {
             return Ok(Some("typescript"));

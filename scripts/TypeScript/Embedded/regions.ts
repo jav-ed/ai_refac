@@ -10,10 +10,10 @@ import { parseCode, type Parts } from "./parse";
  * (`.mdx`, `.md`) names files in its frontmatter. Offsets of every part point
  * into the whole file.
  */
-export function partsOf(file: string, source: string): Parts {
-    if (file.endsWith(".astro")) return astroParts(file, source);
+export function partsOf(file: string, source: string, readPublicUrls = false): Parts {
+    if (file.endsWith(".astro")) return astroParts(file, source, readPublicUrls);
     if (file.endsWith(".mdx")) return { code: mdxRegions(file, source), styles: [], specifiers: [], paths: frontmatterPaths(file, source, true) };
-    if (file.endsWith(".md")) return { code: [], styles: [], specifiers: [], paths: frontmatterPaths(file, source, false) };
+    if (/\.md$|\.markdown$/i.test(file)) return { code: [], styles: [], specifiers: [], paths: frontmatterPaths(file, source, false) };
     if (file.endsWith(".css")) return { code: [], styles: [{ text: source, shift: 0 }], specifiers: [], paths: [] };
     return { code: [{ program: parseCode(file, source), shift: 0 }], styles: [], specifiers: [], paths: [] };
 }

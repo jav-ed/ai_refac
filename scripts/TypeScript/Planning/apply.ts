@@ -1,12 +1,11 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { externalMoves, type Move } from "./moves";
+import { externalMoves, type Move } from "../moves";
 import { type Plan, verifyPlan } from "./plan";
-import { type ProjectConfig } from "./project";
 import { afterMoves } from "./virtual";
 
 /** Writes the plan and moves the files. Returns how many rewritten imports could not be checked (see `verifyPlan`). */
-export function applyPlan(project: ProjectConfig, plan: Plan): number {
+export function applyPlan(plan: Plan): number {
     // Refuse concurrent source edits before the first write. The caller owns
     // exclusive access during this short apply/verify phase.
     for (const change of plan.changes) {
@@ -44,7 +43,7 @@ export function applyPlan(project: ProjectConfig, plan: Plan): number {
         }
         // External files are still in their old places: resolve as if they were already in their new ones.
         const outside = externalMoves(plan.moves);
-        unchecked = verifyPlan(project, plan, outside.moves.length ? afterMoves(outside) : undefined);
+        unchecked = verifyPlan(plan, outside.moves.length ? afterMoves(outside) : undefined);
     } catch (error) {
         const rollbackErrors: unknown[] = [];
         for (const move of moved.reverse()) {

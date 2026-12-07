@@ -12,14 +12,13 @@ TYPESCRIPT / JAVASCRIPT / ASTRO / MDX  (.ts .tsx .js .jsx .mts .cts .mjs .cjs .a
           are callers too (frontmatter, bundled <script>, import/export lines), and a moved .astro
           component has its own imports fixed. A page or picture that code imports (.mdx, .md,
           images, folders of them) is moved by the Markdown driver after the engine has fixed the code.
-          url() and @import paths in <style> blocks and .css files follow too (a .css file can be
-          moved), and so do a bundled <script src>, strings that are the root-relative path of a
-          moved file or folder (a content collection's base), the folder of import.meta.glob
-          patterns and relative paths in the frontmatter of .mdx/.md pages (image: ../a.webp). Notes after
-          the move: a file entering or leaving a glob, and config or data files (.json .yaml .toml .html
-          ...) that still name a moved path. Not rewritten: <img src> and other template attributes
-          (Astro treats them as URLs), public/ URLs, content-collection ids, tsconfig paths,
-          .scss/.sass/.less, .vue/.svelte importers.
+          CSS url() and @import paths, bundled <script src> and import.meta.glob folder
+          prefixes follow. Public URLs at Astro's configured base follow in code, templates,
+          CSS and Markdown. Literal content-collection lookups and supported reference() values
+          follow new IDs. Exact paths in YAML frontmatter, directly loaded JSON/YAML, tsconfig.json
+          paths/include/exclude and Astro config folder strings also follow. Notes report changed
+          IDs, glob membership, and old paths still present in prose or other data.
+          Page-relative template URLs, computed paths, Sass/Less and Vue/Svelte need manual edits.
           A file the engine cannot parse stops the move and is named.
   rename  Variables, parameters, functions, types, members. Several renames in one session with --batch.
           .astro and .mdx files are not read by the language server: a rename they would not follow

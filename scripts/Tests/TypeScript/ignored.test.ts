@@ -2,9 +2,9 @@ import { afterEach, expect, test } from "bun:test";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { applyPlan } from "../../TypeScript/apply";
+import { applyPlan } from "../../TypeScript/Planning/apply";
 import { prepareMoves } from "../../TypeScript/moves";
-import { planMoves } from "../../TypeScript/plan";
+import { planMoves } from "../../TypeScript/Planning/plan";
 import { readProject } from "../../TypeScript/project";
 
 const roots: string[] = [];
@@ -28,7 +28,7 @@ function plainProject({ git }: { git: boolean }) {
         move(from: string, to: string) {
             const moves = prepareMoves(root, [[from, to]], []);
             const project = readProject(root);
-            applyPlan(project, planMoves(project, moves));
+            applyPlan(planMoves(project, moves));
         },
     };
 }

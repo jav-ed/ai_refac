@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import type ts from "typescript";
 import type { Span } from "./Embedded/parse";
+import type { ScalarValue } from "./Embedded/yaml";
 import { type MoveSet, targetOf } from "./moves";
 import { type ProjectConfig } from "./project";
 
@@ -59,26 +60,17 @@ export function relativeSpelling(folder: string, target: string): string {
  * target, and a moved page keeps naming the same files from its new folder. The span is the
  * path alone; quotes around it stay.
  */
-export function relativePathEdits(moves: MoveSet, file: string, target: string, paths: PathString[], source: string): PathEdit[] {
+export function relativePathEdits(moves: MoveSet, file: string, target: string, paths: ScalarValue[]): PathEdit[] {
     const edits: PathEdit[] = [];
-    for (const { value, start, end } of paths) {
+    for (const { value, start, end, render } of paths) {
         const current = path.resolve(path.dirname(file), value);
         if (!fs.existsSync(current)) continue;
         const moved = targetOf(moves, current) ?? current;
         if (moved === current && path.dirname(target) === path.dirname(file)) continue;
         const written = relativeSpelling(path.dirname(target), moved) + (value.endsWith("/") ? "/" : "");
-        const quote = source[start - 1] === source[end] && /["']/.test(source[end] ?? "") ? source[end]! : "";
-        edits.push({ start, end, text: yamlScalar(written, quote), expected: moved });
+        edits.push({ start, end, text: render(written), expected: moved });
     }
     return edits;
-}
-
-/** A path in place of a YAML scalar's text: quoted as it was, or plain when it needs no quoting. */
-function yamlScalar(value: string, quote: string): string {
-    if (quote ? value.includes(quote) || value.includes("\\") : /#|: |^[^.]|\s$/.test(value)) {
-        throw new Error(`Cannot write ${JSON.stringify(value)} in a YAML value${quote ? ` quoted with ${quote}` : ""}. Quote the value in the file first, or choose another name.`);
-    }
-    return value;
 }
 
 export function quoteString(value: string, quote: string): string {

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { applyPlan } from "../../TypeScript/apply";
+import { applyPlan } from "../../TypeScript/Planning/apply";
 import { prepareMoves } from "../../TypeScript/moves";
-import { planMoves } from "../../TypeScript/plan";
+import { planMoves } from "../../TypeScript/Planning/plan";
 import { readProject } from "../../TypeScript/project";
 import { fixture } from "./fixture";
 import * as fs from "node:fs";
@@ -35,7 +35,7 @@ test("concurrent edits are preserved and block applying a stale plan", () => {
     const plan = planMoves(project, prepareMoves(f.root, [["src/a.ts", "src/new/a.ts"]]));
     f.write("src/caller.ts", "// colleague edit\nexport {value} from './a';");
     const before = f.snapshot();
-    expect(() => applyPlan(project, plan)).toThrow("Source changed while planning");
+    expect(() => applyPlan(plan)).toThrow("Source changed while planning");
     expect(f.snapshot()).toEqual(before);
 });
 
@@ -88,7 +88,7 @@ test("filesystem failure after one move restores paths, imports, and created dir
     const plan = planMoves(project, prepareMoves(f.root, [["src/a.ts", "new/deep/a.ts"], ["src/b.ts", "blocked/b.ts"]]));
     f.write("blocked", "not a directory");
     const before = f.snapshot();
-    expect(() => applyPlan(project, plan)).toThrow("original files restored");
+    expect(() => applyPlan(plan)).toThrow("original files restored");
     expect(f.snapshot()).toEqual(before);
     expect(f.exists("new")).toBe(false);
 });
