@@ -13,6 +13,7 @@ use super::plan::Plan;
 use super::{RenameReport, RenameRequest, apply, engine, plan_and_verify, session, validate_names};
 use crate::drivers::symbol::batch as batch_errors;
 use crate::drivers::symbol::view;
+use crate::servers::TypeScriptEngine;
 use anyhow::{Context, Result, bail};
 use std::path::{Path, PathBuf};
 use sysinfo::Pid;
@@ -35,10 +36,12 @@ pub async fn rename_symbols(requests: Vec<RenameRequest>) -> Result<Vec<RenameRe
 
 async fn run(requests: Vec<RenameRequest>) -> Result<Vec<RenameReport>> {
     let checked = check_requests(&requests)?;
-    // One engine serves the whole batch, so the first request decides.
+    // One engine and mapper registration serve every request in the batch.
     let astro = requests.iter().any(|request| request.astro);
     let limits = Limits::from_env()?;
-    let executable = engine::locate().await?;
+    let engine = TypeScriptEngine::selected()?;
+    let name = engine.server().name;
+    let executable = engine::locate(engine, &checked.project).await?;
     engine::preflight(
         &executable,
         &checked.project,
@@ -48,7 +51,16 @@ async fn run(requests: Vec<RenameRequest>) -> Result<Vec<RenameReport>> {
     )
     .await?;
 
-    let mut session = Some(session::start(&executable, &checked.project, astro).await?);
+    let mut session = Some(
+        tokio::time::timeout(
+            limits.timeout,
+            session::start(name, &executable, &checked.project, astro),
+        )
+        .await
+        .with_context(|| {
+            format!("{name} timed out during initialization. No files were changed")
+        })??,
+    );
     let pid = session
         .as_ref()
         .and_then(|session| session.pid())

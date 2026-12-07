@@ -26,7 +26,7 @@ pub async fn start_check(server: &'static Server, located: &Located, project: &P
     let began = Instant::now();
     let started = match &server.find {
         Find::Bundled { .. } => {
-            return StartCheck::Skipped("it is started by refac's own helper scripts".to_string());
+            tokio::time::timeout(START_TIMEOUT, typescript_handshake(server, located)).await
         }
         Find::Executable { launch, .. } => {
             tokio::time::timeout(START_TIMEOUT, handshake(server, launch, located, project)).await
@@ -47,6 +47,21 @@ pub async fn start_check(server: &'static Server, located: &Located, project: &P
             START_TIMEOUT.as_secs()
         )),
     }
+}
+
+async fn typescript_handshake(server: &'static Server, located: &Located) -> Result<()> {
+    let empty = tempfile::Builder::new().prefix("refac-doctor-").tempdir()?;
+    let session = crate::drivers::typescript::rename::start_session(
+        server.name,
+        &located.executable,
+        empty.path(),
+        false,
+    )
+    .await?;
+    if !session.shutdown().await {
+        bail!("{} did not stop when the handshake finished", server.name);
+    }
+    Ok(())
 }
 
 async fn handshake(

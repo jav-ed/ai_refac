@@ -103,6 +103,7 @@ async fn assert_typechecks(project: &Path) {
 mod batch;
 mod choosing;
 mod encoding;
+mod engines;
 mod imports;
 mod projects;
 mod requests;

@@ -1,6 +1,6 @@
 # TypeScript / JavaScript
 
-TypeScript and JavaScript have two operations with two engines. File and directory **moves** use Oxc to parse each source file, TypeScript 6 to resolve code imports, and Oxc Resolver for asset requests. Precise literal edits preserve other source bytes. The Bun helper creates no TypeScript Program, type checker, language service, or ts-morph project. **Symbol renames** need the type checker, so they use the TypeScript 7 native language server from Rust; see [Symbol rename](#symbol-rename).
+TypeScript and JavaScript use separate engines for moves and symbol renames. File and directory **moves** use Oxc to parse each source file, TypeScript 6 to resolve code imports, and Oxc Resolver for asset requests. Precise literal edits preserve other source bytes. The Bun helper creates no TypeScript Program, type checker, language service, or ts-morph project. **Symbol renames** need the type checker, so the Rust CLI drives the native TypeScript 7 language server; see [Symbol rename](#symbol-rename).
 
 ## Required tooling and scope
 
@@ -14,7 +14,7 @@ Move support covers Astro and MDX imports, public asset URLs, literal content-co
 
 ## Symbol rename
 
-`refac rename` renames one variable, function, class, interface, enum, or member and every reference to it. The TypeScript 7 native binary (`tsc --lsp --stdio`, installed from the locked `typescript-native` alias in `scripts/package.json`) finds the references. Refac plans all edits first, proves in memory that the new name neither clashes with nor shadows another symbol, and only then writes, with rollback. Details, flags, limits, and hard failures are in [Symbol Rename](symbol_Rename.md). Why this engine was chosen over TypeScript 6, ts-morph, Biome, and Oxc is in [TypeScript rename engines](../../Investigation/typescript_Rename_Engines.md).
+`refac rename` renames one variable, function, class, interface, enum, or member and every reference to it. The TypeScript 7 native binary (`tsc --lsp --stdio`, installed from the locked `typescript-native` alias in `scripts/package.json`) finds the references by default. Set `REFAC_TS_ENGINE=tsrs` for the pinned Rust trial, including `--astro`. Refac plans all edits first, proves in memory that the new name neither clashes with nor shadows another symbol, and only then writes, with rollback. Details, flags, limits, and hard failures are in [Symbol Rename](symbol_Rename.md). Why this engine was chosen over TypeScript 6, ts-morph, Biome, and Oxc is in [TypeScript rename engines](../../Investigation/typescript_Rename_Engines.md).
 
 ## Implementation owners
 

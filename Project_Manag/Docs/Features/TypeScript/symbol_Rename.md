@@ -1,6 +1,6 @@
 # Symbol Rename
 
-`refac rename` renames a TypeScript or JavaScript symbol (or, with `--batch`, several in one session) (variable, function, class, interface, enum, member) and updates every reference the type system links to it. It uses the TypeScript 7 native language server for the semantic part, and adds its own planning, verification, and hard-failure rules around it. Nothing is written until the whole rename has been planned and proven faithful in memory.
+`refac rename` renames a TypeScript or JavaScript symbol (or, with `--batch`, several in one session) (variable, function, class, interface, enum, member) and updates every reference the type system links to it. The default is Microsoft's native TypeScript 7 server. The optional `tsrs` server uses the same planning, verification and write path. Nothing is written until the whole rename has been planned and proven faithful in memory.
 
 ## Command
 
@@ -16,6 +16,17 @@ refac rename --project-path /path/to/package \
 - `--dry-run`: plan and verify, report the edits, change no file.
 - `--batch FILE` (or `-`): several renames of one project in one engine session, see below.
 - `--json`: machine-readable result with `edits`, `edited_files`, and the per-file edit counts.
+
+## Engine selection
+
+Set `REFAC_TS_ENGINE=tsrs` on a TypeScript or JavaScript rename to use the pinned Rust engine, including a rename with `--astro`. Omit the variable or set `REFAC_TS_ENGINE=go` to use the Go default. The selection applies to every entry of a batch.
+
+```bash
+REFAC_TS_ENGINE=tsrs refac doctor typescript
+REFAC_TS_ENGINE=tsrs refac rename --file src/lib/util.ts --symbol total --new-name grandTotal --dry-run
+```
+
+If the tsrs executable is missing or reports a different version, the command names the path it checked and stops. Install the pinned packages with `bun install --frozen-lockfile` from Refac's `scripts/` directory. Doctor gives the reinstall command for a stale executable. Both servers must negotiate UTF-8 positions and pass the project preflight before Refac plans a rename.
 
 ## Choosing the symbol
 
@@ -57,4 +68,4 @@ Each of these stops the command with a message and leaves every file unchanged: 
 
 ## Why this engine
 
-The engine comparison, the memory and speed numbers, and the failure modes found while testing are in [TypeScript rename engines](../../Investigation/typescript_Rename_Engines.md).
+The original comparison explains the default engine choice. The Rust study includes the opt-in trial, its benchmarks and the remaining project coverage limits. [TypeScript rename engines](../../Investigation/typescript_Rename_Engines.md) · [Rust TypeScript refactoring engines](../../Investigation/rust_TypeScript_Engines.md#result-of-the-trial)

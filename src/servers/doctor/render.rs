@@ -62,6 +62,11 @@ pub fn render_one(report: &Report) -> String {
             first_line(&located.version)
         ));
     }
+    if std::ptr::eq(server, crate::servers::TypeScriptEngine::Go.server()) {
+        out.push_str(
+            "  Check the opt-in rename engine with: REFAC_TS_ENGINE=tsrs refac doctor typescript\n",
+        );
+    }
     match &report.start {
         Some(StartCheck::Started { seconds }) => out.push_str(&format!(
             "  Start check: it started, answered, and stopped in {seconds:.1} s.\n"
@@ -105,8 +110,8 @@ pub fn render_one(report: &Report) -> String {
             ));
         }
         out.push_str(&format!(
-            "  Check again with: refac doctor {}\n",
-            server.languages[0]
+            "  Check again with: {}\n",
+            server.doctor_command()
         ));
     }
     out
