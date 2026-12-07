@@ -12,9 +12,9 @@ pub use crate::drivers::lsp::session::{LspSession as Session, RpcError};
 /// With `astro` the engine may run the project's content mappers
 /// (`runExternalCode`) and is told that the editor handles `.astro` files, so
 /// they are read through the mapper like TypeScript files.
-pub async fn start(executable: &Path, root: &Path, astro: bool) -> Result<Session> {
+pub async fn start(name: &str, executable: &Path, root: &Path, astro: bool) -> Result<Session> {
     let (mut session, init) = LspSession::start(SessionConfig {
-        name: "TypeScript native engine",
+        name,
         executable,
         args: vec!["--lsp".to_string(), "--stdio".to_string()],
         cwd: root,
@@ -30,14 +30,16 @@ pub async fn start(executable: &Path, root: &Path, astro: bool) -> Result<Sessio
     })
     .await?;
     let capabilities = &init["capabilities"];
+    // Both pinned servers advertise UTF-8. All rename positions are bytes, so
+    // accepting a different encoding could make even a valid edit hit the wrong text.
     if capabilities["positionEncoding"] != "utf-8" {
         bail!(
-            "The TypeScript engine does not support UTF-8 positions: {}",
+            "{name} must negotiate UTF-8 positions for rename; it reported {}",
             capabilities["positionEncoding"]
         );
     }
     if capabilities["renameProvider"].is_null() || capabilities["referencesProvider"].is_null() {
-        bail!("The TypeScript engine does not offer rename and references");
+        bail!("{name} does not offer rename and references");
     }
     session.initialized().await?;
     if astro {

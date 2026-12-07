@@ -9,6 +9,7 @@ mod rust;
 mod typescript;
 
 pub use kotlin::SETUP_GUIDE as KOTLIN_SETUP_GUIDE;
+pub(crate) use typescript::TypeScriptEngine;
 
 use super::{Server, unknown_language};
 use anyhow::Result;
@@ -30,6 +31,9 @@ pub fn all() -> &'static [&'static Server] {
 /// `kotlin`, `typescript` (also `golang`, `rs`, `py`, `ts`, `js`, ...).
 pub fn for_language(name: &str) -> Result<&'static Server> {
     let wanted = name.to_ascii_lowercase();
+    if typescript::TYPESCRIPT.languages.contains(&wanted.as_str()) {
+        return Ok(TypeScriptEngine::selected()?.server());
+    }
     all()
         .iter()
         .copied()

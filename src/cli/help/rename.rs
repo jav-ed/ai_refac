@@ -22,6 +22,11 @@ symbol with the same name is left alone and one that is imported under another n
   Go             folder with go.mod       Rust    Cargo package or workspace root
   Python         the pyright root         Dart    package folder with pubspec.yaml
 
+TYPESCRIPT ENGINE
+  REFAC_TS_ENGINE=tsrs selects the pinned Rust engine for TypeScript, JavaScript and --astro renames.
+  The Go TypeScript 7 server is the default (also REFAC_TS_ENGINE=go). Both use the same Refac checks.
+  Check the trial with REFAC_TS_ENGINE=tsrs refac doctor typescript.
+
 ASTRO AND MDX
   The language server does not read .astro or .mdx files. A TypeScript rename that such a file would
   not follow (it imports from a file the rename edits and writes the name) is refused before any file
@@ -80,6 +85,9 @@ pub(in crate::cli) const AFTER_LONG_HELP: &str = r#"EXAMPLES
 
   # The name is used for two different locals: pick the one on line 12
   refac rename --file src/util.ts --symbol total --new-name grandTotal --line 12
+
+  # Try the pinned Rust TypeScript engine and preview the edits
+  REFAC_TS_ENGINE=tsrs refac rename --file src/util.ts --symbol total --new-name grandTotal --dry-run
 
   # Several renames in ONE server session (all or nothing)
   refac rename --project-path /my/crate --batch renames.json

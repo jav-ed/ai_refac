@@ -39,7 +39,7 @@ pub async fn execute_doctor(args: DoctorArgs) -> Result<(), CliError> {
         .map_err(|error| fail(error.into()))?;
 
     let Some(language) = args.language else {
-        let reports = servers::doctor_all(&project);
+        let reports = servers::doctor_all(&project).map_err(fail)?;
         if json {
             write_json(io::stdout(), &servers::render_json(&reports)).map_err(fail)?;
         } else {

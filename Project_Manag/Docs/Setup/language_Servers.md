@@ -1,6 +1,6 @@
 # Language servers
 
-Every semantic operation of refac (a symbol rename, and the file moves of Go, Rust, Dart, and Kotlin) is done by a language server that someone else wrote. refac does not ship them and does not download them. It **finds** one, **starts** it for the command, **stops** it when the command ends, and **explains** exactly what to do when it cannot find one. The explanation is the product: an agent that hits a missing server should be able to fix it alone.
+Every semantic operation of refac (a symbol rename, and the file moves of Go, Rust, Dart, and Kotlin) is done by a language server that someone else wrote. Most servers are installed separately. The TypeScript rename engines come from Refac's locked npm dependencies. It **finds** one, **starts** it for the command, **stops** it when the command ends, and **explains** exactly what to do when it cannot find one. The explanation is the product: an agent that hits a missing server should be able to fix it alone.
 
 ## Install only what you use
 
@@ -55,9 +55,21 @@ A place counts only when the server there runs: refac executes its version comma
 | Python | basedpyright | `REFAC_PYTHON_SERVER` | the project's `.venv/bin` and `venv/bin`, `~/.local/bin` | `pip install basedpyright`, `pipx install basedpyright`, or `uv tool install basedpyright` |
 | Dart | the SDK's `dart language-server` | `REFAC_DART` | `$FLUTTER_ROOT/bin/cache/dart-sdk/bin` | Install the [Dart SDK](https://dart.dev/get-dart) and put its `bin` on `PATH`. Flutter includes its own copy. |
 | Kotlin | JetBrains Kotlin language server | `REFAC_KOTLIN_SERVER` (the unpacked folder) | nowhere | download and checksum, see [Kotlin server setup](kotlin_Server.md) |
-| TypeScript / JavaScript | TypeScript 7 native engine, bundled | none | installed by refac on first use | only Bun has to be present |
+| TypeScript / JavaScript | TypeScript 7 Go server or pinned tsrs | `REFAC_TS_ENGINE=go` or `tsrs` | `scripts/node_modules` | locked Bun install |
 
 The install steps live in one file per server in [`src/servers/catalog/`](../../../src/servers/catalog/); update them there when an installer changes, and `refac doctor` and every error follow.
+
+### TypeScript rename engines
+
+The Go TypeScript 7 binary is the default and is installed on first use when its package is absent. Use `REFAC_TS_ENGINE=tsrs` for the Rust trial. The same setting selects what the overview reports and what the detailed check starts.
+
+```bash
+cd /path/to/refac/scripts
+bun install --frozen-lockfile
+REFAC_TS_ENGINE=tsrs refac doctor typescript
+```
+
+Refac checks the actual tsrs executable's version before it starts a rename. A missing or stale binary stops the rename with its path and installation steps. The detailed doctor check starts the selected executable in an empty project and verifies UTF-8 positions and rename/reference capabilities. For timings and memory on the trial workloads, see the [Rust TypeScript refactoring study](../Investigation/rust_TypeScript_Engines.md#result-of-the-trial).
 
 ## Started for the command, stopped after it
 

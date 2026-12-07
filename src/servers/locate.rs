@@ -9,7 +9,7 @@
 
 use super::{Candidate, Find, Server};
 use probe::probe;
-mod probe;
+pub(super) mod probe;
 
 use std::ffi::OsString;
 use std::fmt;
@@ -65,7 +65,7 @@ impl NotFound {
 
     /// The command that teaches how to fix it.
     pub fn help_command(&self) -> String {
-        format!("refac doctor {}", self.server.languages[0])
+        self.server.doctor_command()
     }
 }
 
@@ -141,12 +141,12 @@ pub fn locate_with(
             executable,
             build_file,
         } => search_folder(server, executable, build_file, configured, &mut attempts),
-        Find::Bundled { check } => {
+        Find::Bundled { check, version } => {
             attempts = check();
             attempts.iter().find_map(|attempt| match &attempt.outcome {
                 Outcome::Found(path) => Some(Located {
                     executable: path.clone(),
-                    version: "installed".to_string(),
+                    version: version.to_string(),
                     via: attempt.place.clone(),
                     folder: None,
                     attempts: Vec::new(),

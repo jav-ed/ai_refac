@@ -7,7 +7,7 @@ Read before the first TypeScript, JavaScript, Astro or MDX move or rename, and w
 - `--project-path`: the package root whose `tsconfig.json` includes every caller. TypeScript 7 must accept the tsconfig (no `baseUrl`, no `moduleResolution: node10`). Without a `tsconfig.json` the callers are the files git lists (tracked, or untracked and not ignored), so a vendored or build folder in `.gitignore` is never scanned; outside a git work tree every file under the root is read, and if git is not installed the command stops and says so.
 - Tool: `bun` ([bun.sh](https://bun.sh)), found in `PATH` and then in `~/.bun/bin/bun`. The Oxc parser, the resolver and the TypeScript 7 engine are installed on the first run with `bun install --frozen-lockfile`.
 - `rename --astro` also needs `node` ([nodejs.org](https://nodejs.org)), `@astrojs/ts-content-mapper` installed in the project (`npm i -D @astrojs/ts-content-mapper`) and `contentMappers` in the tsconfig (see Astro and MDX below).
-- `refac doctor typescript` checks the engine.
+- `refac doctor typescript` checks the default Go engine. Use `REFAC_TS_ENGINE=tsrs refac doctor typescript` to check the pinned Rust trial.
 
 ## Move: tsconfig coverage and limits
 
@@ -36,7 +36,7 @@ For Astro `glob()` collections, literal `getEntry` and `getEntries` lookups and 
 
 ## Rename a symbol
 
-`refac rename` uses the TypeScript 7 native language server (installed from the locked `typescript-native` dependency by the first run's `bun install --frozen-lockfile`). It is a separate engine from file moves.
+`refac rename` uses the TypeScript 7 native language server (installed from the locked `typescript-native` dependency by the first run's `bun install --frozen-lockfile`). It is a separate engine from file moves. Set `REFAC_TS_ENGINE=tsrs` to opt in to the pinned Rust engine for TS, JS and `--astro` renames. Both engines use Refac's existing checks, and an unavailable or mismatched tsrs executable stops with the locked Bun install instructions.
 
 - Pick the symbol with `--file` and `--symbol`. If the name refers to several symbols in that file, the command lists the candidates; repeat it with `--line` (1-based) and, if one line has several, `--column` (1-based byte column).
 - Nothing is written until the rename is planned and verified in memory. A new name that clashes with or shadows another symbol is refused, even when the result would still compile.

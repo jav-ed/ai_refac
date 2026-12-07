@@ -25,6 +25,8 @@ HOW A SERVER IS FOUND
      is reported as wrong instead of silently replaced.
   2. Otherwise the usual places for that tool: the PATH, the toolchain of the project (rustup picks
      rust-analyzer from --project-path), and the language's own install folders.
+  TypeScript checks the engine in refac's locked npm packages. REFAC_TS_ENGINE=tsrs checks the
+  pinned Rust trial. With REFAC_TS_ENGINE=go or the variable unset it checks the default Go server.
 
 EXIT CODE
   `refac doctor` alone: 0. `refac doctor <language>`: 0 when the server is ready, 1 when it is missing
@@ -48,6 +50,9 @@ pub(in crate::cli) const AFTER_LONG_HELP: &str = r#"EXAMPLES
 
   # For a script
   refac doctor kotlin --json
+
+  # Check the opt-in Rust TypeScript engine
+  REFAC_TS_ENGINE=tsrs refac doctor typescript
 
 The Kotlin server is a large download (about 1.2 GB unpacked) and holds 1.3 to 1.8 GB of memory while a
 command runs; the others are small."#;

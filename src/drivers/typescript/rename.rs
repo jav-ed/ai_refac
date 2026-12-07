@@ -1,5 +1,5 @@
 //! Semantic symbol rename for TypeScript/JavaScript, driven by the TypeScript 7
-//! native language server. The server finds every reference; this module makes
+//! native language server or its tsrs port. The server finds references; this module makes
 //! the rename safe: it validates the project and the new name, plans all edits
 //! without writing, proves them faithful in memory, and only then writes.
 
@@ -16,6 +16,8 @@ mod verify;
 pub use crate::drivers::symbol::rename::{RenameReport, RenameRequest};
 use anyhow::{Context, Result, bail};
 use std::path::{Path, PathBuf};
+
+pub(crate) use session::start as start_session;
 
 const RESERVED_WORDS: &[&str] = &[
     "await",
@@ -86,7 +88,7 @@ fn validate_names(symbol: &str, new_name: &str) -> Result<()> {
 /// Path of the TypeScript 7 native executable, installing it when missing.
 /// Tests use it to prove a renamed project still typechecks.
 pub async fn native_executable() -> Result<PathBuf> {
-    engine::locate().await
+    engine::locate_go().await
 }
 
 /// One rename: a batch of one, with its messages as they are.

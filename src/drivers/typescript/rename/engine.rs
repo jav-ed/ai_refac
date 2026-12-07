@@ -1,19 +1,21 @@
 use crate::drivers::resolve_resource_path;
 use crate::drivers::typescript::dependencies;
+use crate::servers::{self, TypeScriptEngine};
 use anyhow::{Context, Result, bail};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tokio::process::Command;
 
-/// Folder name of the per-platform native TypeScript 7 package, which ships
-/// the compiler and language server as one executable.
-fn platform_package() -> Result<&'static str> {
-    match (std::env::consts::OS, std::env::consts::ARCH) {
-        ("linux", "x86_64") => Ok("typescript-linux-x64"),
-        ("linux", "aarch64") => Ok("typescript-linux-arm64"),
-        ("macos", "x86_64") => Ok("typescript-darwin-x64"),
-        ("macos", "aarch64") => Ok("typescript-darwin-arm64"),
-        (os, arch) => bail!("The TypeScript native engine is unsupported on {os}/{arch}"),
+pub(super) async fn locate(engine: TypeScriptEngine, project: &Path) -> Result<PathBuf> {
+    match engine {
+        TypeScriptEngine::Go => locate_go().await,
+        TypeScriptEngine::Tsrs => {
+            let project = project.to_path_buf();
+            let located =
+                tokio::task::spawn_blocking(move || servers::locate(engine.server(), &project))
+                    .await??;
+            Ok(located.executable)
+        }
     }
 }
 
@@ -21,7 +23,7 @@ fn platform_package() -> Result<&'static str> {
 /// helper's locked `typescript-native` dependency provides. It runs beside the
 /// TypeScript 6 helper because TypeScript 7 removed the JavaScript API that
 /// file moves use.
-pub async fn locate() -> Result<PathBuf> {
+pub(super) async fn locate_go() -> Result<PathBuf> {
     let script_path = resolve_resource_path("scripts/ts_refactor.ts")?;
     let script_dir = script_path
         .parent()
@@ -32,10 +34,7 @@ pub async fn locate() -> Result<PathBuf> {
         &["typescript-native"],
     )
     .await?;
-    let executable = script_dir
-        .join("node_modules/@typescript")
-        .join(platform_package()?)
-        .join("lib/tsc");
+    let executable = TypeScriptEngine::Go.executable(script_dir)?;
     if !executable.exists() {
         bail!(
             "TypeScript native executable missing: {}. Run `bun install --frozen-lockfile` in {}",
@@ -81,8 +80,10 @@ pub async fn preflight(
     .context("Could not run the TypeScript native engine")?;
     let stdout = String::from_utf8_lossy(&output.stdout);
     if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
         let errors: Vec<&str> = stdout
             .lines()
+            .chain(stderr.lines())
             .filter(|line| line.contains("error TS"))
             .collect();
         if errors.iter().any(|line| line.contains("TS18068")) {
@@ -93,7 +94,12 @@ pub async fn preflight(
         bail!(
             "The TypeScript 7 native engine rejects this project's tsconfig:\n{}\nSymbol rename needs a configuration TypeScript 7 accepts. Nothing was changed.",
             if errors.is_empty() {
-                stdout.trim().to_string()
+                format!(
+                    "Exit {}.\n{}\n{}",
+                    output.status,
+                    stdout.trim(),
+                    stderr.trim()
+                )
             } else {
                 errors.join("\n")
             }

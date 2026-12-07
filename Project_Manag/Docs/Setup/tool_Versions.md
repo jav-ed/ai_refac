@@ -20,11 +20,12 @@ The point of this file is to make the next audit quick: the pin column says wher
 
 | Tool | Version | Pinned in | Notes |
 |---|---|---|---|
-| Bun | 1.4.2 | not pinned, `@types/bun` follows it | Runs the helper and its tests. |
+| Bun | 1.4.5 | Bun is installed separately, `@types/bun` is in `scripts/package.json` | Verified the frozen install, helper typecheck and TypeScript tests on 2026-12-07. |
 | `oxc-parser` | 0.153.0 (latest) | `scripts/package.json` | Import and symbol parsing. |
 | `oxc-resolver` | 11.24.2 (latest) | `scripts/package.json` | Module resolution. |
 | `typescript` | 6.0.3 | `scripts/package.json` | The move planner's config reader and resolver (`scripts/TypeScript/project.ts`, `resolver.ts`) import its JavaScript API. Version 7 ships a native binary and only an `unstable/*` JavaScript API, so 6.0.3 stays next to `typescript-native`. |
-| `typescript-native` | 7.0.2 (latest) | `scripts/package.json` | The native TypeScript 7 language server behind `refac rename`. |
+| `typescript-native` | 7.1.0-beta | `scripts/package.json`, `scripts/bun.lock` | The Go TypeScript 7 binary used by default for `refac rename`. |
+| `tsrs` | 7.1.0-rc.1 (upstream TypeScript 7.1.1-rc) | `scripts/package.json`, `scripts/bun.lock`, version check in `src/servers/catalog/typescript.rs` | Opt-in Rust rename engine with `REFAC_TS_ENGINE=tsrs`. `refac doctor typescript` under the same setting checks the locked native executable and its LSP startup. |
 
 ## Language servers and the tools they need
 

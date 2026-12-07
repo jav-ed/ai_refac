@@ -13,7 +13,7 @@ any other language needs no action: install nothing for it, and never to make th
   Python      basedpyright               REFAC_PYTHON_SERVER
   Dart        the Dart SDK's analysis    REFAC_DART
   Kotlin      JetBrains Kotlin server    REFAC_KOTLIN_SERVER   (the folder with bin/intellij-server)
-  TypeScript  the TypeScript 7 engine    (installed by refac)
+  TypeScript  TypeScript 7 Go by default, pinned tsrs with REFAC_TS_ENGINE=tsrs
 
 WHERE IT LOOKS, IN THIS ORDER
   1. The environment variable. If it is set it is the ONLY place looked at; a wrong value is reported as
@@ -48,6 +48,7 @@ LIMITS AND SWITCHES
                                keep the Kotlin project's Gradle daemon up that many seconds (1 to 3600)
                                after a command; off by default, the daemon stops 10 s after the import
   REFAC_TYPESCRIPT_MAX_RSS_MB  RAM limit of the TypeScript helper in MiB (default 4096)
+  REFAC_TS_ENGINE             TypeScript/JavaScript rename engine: go (default) or tsrs
   REFAC_LSP_TRACE=1            print every message exchanged with a server (debugging)
   RUST_LOG=debug               more of refac's own log on stderr
 
