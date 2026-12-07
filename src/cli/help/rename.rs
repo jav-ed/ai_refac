@@ -11,6 +11,7 @@ symbol with the same name is left alone and one that is imported under another n
   Extensions                              Language         Done by
   .ts .tsx .js .jsx .mts .cts .mjs .cjs  TypeScript / JS   TypeScript native language server (7.1 RC)
   .astro (with --astro)                   Astro             the same server, through @astrojs/ts-content-mapper
+  .mdx (with --astro)                     MDX               the same server, through mdx-content-mapper
   .kt                                     Kotlin / Java    JetBrains Kotlin language server (+ Android XML)
   .go                                     Go               gopls
   .rs                                     Rust             rust-analyzer
@@ -28,13 +29,15 @@ TYPESCRIPT ENGINE
   Check the trial with REFAC_TS_ENGINE=tsrs refac doctor typescript.
 
 ASTRO AND MDX
-  The language server does not read .astro or .mdx files. A TypeScript rename that such a file would
-  not follow (it imports from a file the rename edits and writes the name) is refused before any file
-  changes, and the files are listed. --astro (or REFAC_ASTRO=1) lets the engine run the project's Astro
-  content mapper, which is code in node_modules, so .astro files are renamed too and a symbol declared
-  in an .astro file can be renamed. It needs Node.js, @astrojs/ts-content-mapper in the project, and
-  "contentMappers": [{ "package": "@astrojs/ts-content-mapper", "extensions": [".astro"] }] in
-  tsconfig.json; a tsconfig that lists mappers is refused without the flag. .mdx files stay out of reach.
+  --astro (or REFAC_ASTRO=1) authorizes the engine to run the project's content mappers, which
+  execute code from node_modules using Node.js. Install the mapper for each extension you use and
+  add its entry to tsconfig.json's contentMappers array:
+    { "package": "@astrojs/ts-content-mapper", "extensions": [".astro"] }
+    { "package": "mdx-content-mapper", "extensions": [".mdx"] }
+  MDX support was verified with mdx-content-mapper@0.0.4. Include callers in tsconfig.json. Refac
+  checks the MDX imports, exports, JSX and expressions against the rename edits, excluding prose
+  and code examples. An uncovered use in an unmapped file or a partial edit is refused before
+  writing, with the file and, for MDX, the source line.
 
 WHEN THE NAME IS NOT UNIQUE
   If the name means several symbols in the file (a local `count` in two functions), nothing is
@@ -88,6 +91,9 @@ pub(in crate::cli) const AFTER_LONG_HELP: &str = r#"EXAMPLES
 
   # Try the pinned Rust TypeScript engine and preview the edits
   REFAC_TS_ENGINE=tsrs refac rename --file src/util.ts --symbol total --new-name grandTotal --dry-run
+
+  # Rename an MDX export and its callers with the project's configured mapper
+  refac rename --astro --file src/post.mdx --symbol edition --new-name volume --dry-run
 
   # Several renames in ONE server session (all or nothing)
   refac rename --project-path /my/crate --batch renames.json

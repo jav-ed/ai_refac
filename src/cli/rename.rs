@@ -14,6 +14,8 @@ use std::collections::BTreeSet;
 use std::io;
 use std::path::{Path, PathBuf};
 
+mod mdx;
+
 /// One entry of a batch file.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -38,7 +40,12 @@ pub(super) async fn execute_rename(args: RenameArgs) -> Result<(), CliError> {
         Some(ref batch) => {
             let requests =
                 read_batch(batch, &project_path, args.dry_run, args.astro).map_err(fail)?;
-            let reports = handle_rename_batch(requests.clone()).await.map_err(fail)?;
+            let reports = if requests.iter().any(mdx::is_mdx) {
+                mdx::rename_batch(requests.clone()).await
+            } else {
+                handle_rename_batch(requests.clone()).await
+            }
+            .map_err(fail)?;
             print_batch(&project_path, &requests, &reports, args.dry_run, json)
         }
         None => {
@@ -61,7 +68,12 @@ pub(super) async fn execute_rename(args: RenameArgs) -> Result<(), CliError> {
                 astro: args.astro,
             };
             kotlin_cost::refuse_single_rename(&request, args.allow_single).map_err(fail)?;
-            let report = handle_rename(request.clone()).await.map_err(fail)?;
+            let report = if mdx::is_mdx(&request) {
+                mdx::rename_symbol(request.clone()).await
+            } else {
+                handle_rename(request.clone()).await
+            }
+            .map_err(fail)?;
             print_single(&project_path, &request, &report, json)
         }
     }
