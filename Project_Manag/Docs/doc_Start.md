@@ -39,7 +39,7 @@ Language servers are never left running: a command starts the server it needs, u
 
 ## Repo References
 
-- [Internal repo paths](Setup/internal_Repo_Paths.md): the sibling `Refac_Docs` repository (public Fumadocs site) and how it relates to this CLI source of truth.
+- [Internal repo paths](Setup/internal_Repo_Paths.md): the sibling `Refac_Docs` repository (public Astro Starlight site) and how it relates to this CLI source of truth.
 - [External reference repos](Setup/repos_List.md): upstream source clones kept under the gitignored `Repos/` folder, with the commands to restore them.
 - [Tool versions](Setup/tool_Versions.md): every tool and library refac builds on or drives (Rust toolchain, `ra_ap_*` pins, Bun and npm packages, language servers, Gradle/AGP/Kotlin fixtures), the version verified, where it is pinned, and what constrains a bump. Open it before updating anything.
 - [Resource use](Setup/resource_Use.md): disk and memory, measured. Why a fresh build writes 2.1 GB (and why it once wrote 19 GB), the Cargo profile and the grouped `tests/<group>/` programs that keep it small, RAM peaks of build and of each language server, the Gradle-daemon leak, what to delete when the disk allowance is spent, and the checklist for adding any tool. Read it before changing a Cargo profile, adding a test file or starting a new background tool.
