@@ -64,10 +64,10 @@ Shallow clones of upstream projects kept under the gitignored `Repos/` folder at
 
 ## Public docs site references
 
-- **fumadocs**: documentation framework used by the public `Refac_Docs` site.
+- **fumadocs**: documentation framework the public `Refac_Docs` site ran on until 2026-12-08.
   - URL: https://github.com/fuma-nama/fumadocs
   - Clone: `git clone --depth 1 https://github.com/fuma-nama/fumadocs Repos/fumadocs`
-- **starlight**: Astro documentation framework, a reference for docs-site structure.
+- **starlight**: Astro documentation framework the public `Refac_Docs` site runs on since 2026-12-08.
   - URL: https://github.com/withastro/starlight
   - Clone: `git clone --depth 1 https://github.com/withastro/starlight Repos/starlight`
 - **pagefind**: static search index used by documentation sites.
