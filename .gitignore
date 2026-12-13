@@ -35,3 +35,5 @@ dist/
 
 # Impeccable ships a 21 MB platform binary; its launcher downloads one when none sits next to it
 .agents/skills/impeccable/scripts/bin/
+.agents/skills/*
+.claude/

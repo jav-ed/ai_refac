@@ -1,0 +1,7 @@
+# Skills this project needs. `skillmirror install` fetches them from the vault, the latest version.
+# The vault's mandatory skills come on their own and are not listed. `add`, `remove` and `init` edit this file.
+profiles = []
+groups = []
+skills = ["ci-cd", "playwright-cli", "web-comp-tools", "web-dev"]
+# Skills that exist only in this project. They stay in git and are not fetched, replaced or removed.
+local = []
