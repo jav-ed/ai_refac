@@ -54,13 +54,18 @@ The files that stay behind are served by `same_package/users.rs`: when a moved f
 
 ## A move changes the package line and the imports, nothing else
 
-The server tidies the files it edits: it deletes imports it takes for unused and it can re-wrap code. A move is not for that, so refac undoes it (`src/drivers/kotlin/server/mirror/{imports,restore,untouched}.rs`, for every Kotlin project; the details are in [the mirror's page](multiplatform_Mirror.md#what-the-servers-answer-is-checked-for)):
+The server tidies the files it edits: it deletes imports it takes for unused, it can re-wrap code, and it can write a short name out in full, in a moved file and in one that stayed. A move is not for that, so refac undoes it (`src/drivers/kotlin/server/mirror/{imports,restore,untouched}.rs` and `imports/short_names.rs`, for every Kotlin project; the details are in [the mirror's page](multiplatform_Mirror.md#what-the-servers-answer-is-checked-for)):
 
 - an unused import stays, unless it names a class or function that a moved file declared. That import is rewritten to the new package, as for a used one, also when the server deleted it;
 - a change that only moves blanks and line breaks below the import lines is undone;
+- a prefix the server put before a short name, in any file of the move, is taken out again when the name is a type the file declares, a member of the file's own class companion (`Owner.Companion.`), or a declaration the move took into the file's package. A line the server broke to fit the prefix gets its old layout back;
+- a moved declaration that now lives in another package gets an import instead of its full name (`import a.store.SharedFiles` and `SharedFiles(...)`, not `a.store.SharedFiles(...)` at every use), in a moved file as in one that stayed. The import goes after the last import that sorts before it. The short name means the same: it resolved to that declaration before the move, so no local scope shadows it, and an explicit import comes before the file's package and star imports. A prefix stays when the file imports another class of that name or declares one at the top level, and a package that was already written out follows the move;
+- an import of the file's own new package is dropped (a test that follows its class, in a later group of the same batch, had got that import from the first group). An alias, a star import and an import of a member stay, because they change what a name means;
 - what refac does add is the missing imports of the section above.
 
 A rename of a file also renames its class; an unused import of that class is left to the server.
+
+Found on 2026-12-21 in a ten-file batch of a Kotlin Multiplatform app: `SharedFiles.Companion.CLAIM` inside a lambda, `FileIdentity` written in full with a new line break, `store.SharedFiles(...)` in full in `DownloadStore.kt`, which stayed, and `import ...center.DownloadStates` inside package `...center`. The server itself sends these prefixes (its `willRenameFiles` answer, seen in the LSP trace), for some names and not for others of the same batch. Regression cases: `server/mirror/imports/short_names_tests.rs`.
 
 ## What refac reads of the rest of the project
 

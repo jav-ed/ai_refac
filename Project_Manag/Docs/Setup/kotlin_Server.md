@@ -26,6 +26,8 @@ JetBrains publishes this server only as early-access (EAP) builds, and every bui
 
 Observed lifetimes, from the release date to the expiry: 262.4739.0 (2026-04-27) about five and a half weeks, 262.9593.0 (2026-07-26) about six weeks, 263.6379.0 (2026-10-03) 27 days, 263.7084.0 (2026-10-17) 27 days, 271.3588.0 (2026-11-28) 25 days. Twice (June and September) the next build reached GitHub only after the old one had expired, so look for the next build about a week before the date above.
 
+**A tag is not a release.** On 2026-12-21 the tag `kotlin-lsp/v271.4960.0` and its JetBrains archive existed (archive dated 2026-12-18, checksum `97f7b150…5ebaf`, valid through 2027-01-09), but GitHub still named `271.3588.0` the latest release. With that build 11 of the 47 real-server tests failed: every class rename and package folder rename was refused by the server (`RenameKotlinClassifierProcessor renames this element, and it has no headless registration`, and `JavaRefactoringSettings.getInstance()` is null). The same tests passed on `271.3588.0` with the same refac. So it was not pinned. Look for new builds with `gh api repos/Kotlin/kotlin-lsp/git/matching-refs/tags/kotlin-lsp/v --jq '.[].ref' | sort -V | tail -3` as well, since a tag can come days before its release, and pin one only after step 5 passes.
+
 **How you notice**
 
 - `refac doctor kotlin` starts the server up to `initialize` (no Gradle import, 3 to 9 s) and prints `[BROKEN]` with what the server printed.

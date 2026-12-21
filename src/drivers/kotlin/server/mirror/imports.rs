@@ -32,6 +32,8 @@ use std::path::{Path, PathBuf};
 use url::Url;
 use walkdir::WalkDir;
 
+mod short_names;
+
 const BOM: char = '\u{FEFF}';
 
 /// Rewrites the `WorkspaceEdit` the server answered to `request`, in the
@@ -224,9 +226,10 @@ impl Cause {
         Ok((at, text.trim_start_matches(BOM).to_string()))
     }
 
-    /// The edits of one file after its removed imports are put back. When no
-    /// import was lost the server's own edits stay as they are: the rename
-    /// engine checks each of them against the places that refer to the symbol.
+    /// The edits of one file after its removed imports are put back and its
+    /// short names kept. When nothing needed undoing the server's own edits
+    /// stay as they are: the rename engine checks each of them against the
+    /// places that refer to the symbol.
     fn rewrite(
         &self,
         uri: &str,
@@ -238,9 +241,16 @@ impl Cause {
             .with_context(|| format!("The server sent edits for {uri} that refac cannot read"))?;
         let after = apply_text_edits(&before, sent.clone())?;
         let own_package = declared_package(&after);
+        // A file that moves too gets even a nested or aliased import into its
+        // new package back; keep_short_names sees the whole line and drops
+        // only the imports that became redundant.
+        let staying = own_package
+            .as_deref()
+            .filter(|package| declared_package(&before).as_deref() == Some(*package));
         let kept = restore(&before, &after, &|fqn| self.accounts_for(fqn), &|fqn| {
-            self.rewritten(fqn, own_package.as_deref())
+            self.rewritten(fqn, staying)
         });
+        let kept = self.keep_short_names(&at, &before, kept, own_package.as_deref());
         let kept = undo_operator_calls(&before, &kept);
         let kept = undo_reformatting(&before, &kept);
         let edits = if kept == after {
@@ -303,5 +313,7 @@ fn package_in(file: &Path) -> Option<String> {
     package_of_dir(&source_root(file)?, file.parent()?)
 }
 
+#[cfg(test)]
+mod short_names_tests;
 #[cfg(test)]
 mod tests;

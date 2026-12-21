@@ -1,14 +1,17 @@
 //! Putting back the imports of a file that the server deleted without being
 //! asked: what `keep_imports` decides, applied to the text of one file.
 
-/// The imported name of an `import` line, without alias or wildcard.
-pub(super) fn import_fqn(line: &str) -> Option<&str> {
+/// An import path, including any alias, without the comment or semicolon.
+pub(super) fn import_path(line: &str) -> Option<&str> {
     let rest = line.trim().strip_prefix("import")?;
     if !rest.starts_with(char::is_whitespace) {
         return None;
     }
-    let rest = rest.split("//").next()?.trim().trim_end_matches(';');
-    rest.split_whitespace().next()
+    Some(rest.split("//").next()?.trim().trim_end_matches(';').trim())
+}
+
+fn import_fqn(line: &str) -> Option<&str> {
+    import_path(line)?.split_whitespace().next()
 }
 
 /// `after`, plus every import line of `before` that it lost without

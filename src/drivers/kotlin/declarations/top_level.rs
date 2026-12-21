@@ -78,7 +78,11 @@ pub fn declarations(text: &str) -> Vec<Declaration> {
 /// Follows block comments and raw strings across lines, so that a line in
 /// the middle of either is never read as a declaration. Ordinary strings and
 /// characters are skipped, so a `"/*"` in one does not open a comment.
-fn track_literals(line: &str, block_depth: &mut usize, raw: &mut bool) {
+pub(in crate::drivers::kotlin) fn track_literals(
+    line: &str,
+    block_depth: &mut usize,
+    raw: &mut bool,
+) {
     let chars: Vec<char> = line.chars().collect();
     let at = |i: usize, text: &str| {
         text.chars()
