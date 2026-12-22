@@ -4,14 +4,14 @@ Kotlin moves and renames need the JetBrains Kotlin language server. It is the on
 
 ## Install
 
-The verified build is `ILS-271.3588.0` for Linux x64 (375,052,873 bytes, bundled JetBrains Runtime 25.0.5.1).
+The verified build is `ILS-271.4960.0` for Linux x64 (379,954,687 bytes, bundled JetBrains Runtime 25.0.5.1).
 
 ```bash
-curl -LO https://download.jetbrains.com/language-server/kotlin-server/271.3588.0/kotlin-server-271.3588.0.tar.gz
-echo "0232cf959ff59e138c7ce2e8665018ca4622cad1088d63aa727e5b4f6ce73717  kotlin-server-271.3588.0.tar.gz" | sha256sum -c -
+curl -LO https://download.jetbrains.com/language-server/kotlin-server/271.4960.0/kotlin-server-271.4960.0.tar.gz
+echo "97f7b150f2e5fa99ef6839f9aa6c1d2a66a9abcce04b1a6d5ba1379f9ee5ebaf  kotlin-server-271.4960.0.tar.gz" | sha256sum -c -
 mkdir -p ~/.local/share/refac
-tar -xzf kotlin-server-271.3588.0.tar.gz -C ~/.local/share/refac
-export REFAC_KOTLIN_SERVER=~/.local/share/refac/kotlin-server-271.3588.0
+tar -xzf kotlin-server-271.4960.0.tar.gz -C ~/.local/share/refac
+export REFAC_KOTLIN_SERVER=~/.local/share/refac/kotlin-server-271.4960.0
 ```
 
 `REFAC_KOTLIN_SERVER` must name the folder that holds `bin/intellij-server` and `build.txt`, and `build.txt` must start with `ILS-`. Put the export in the shell profile of whoever runs `refac`, including an agent's environment. The folder can be anywhere: the install above uses `~/.local/share/refac`, and a machine that keeps its tools elsewhere (for example `/home/jav/Progs/kotlin-lsp/kotlin-server-<build>`) only changes the path in the export. `refac doctor kotlin` prints `[ready]` and the found build when the variable is right.
@@ -22,11 +22,19 @@ A JDK 17 or newer must be on `PATH` for the Gradle import that the server runs. 
 
 JetBrains publishes this server only as early-access (EAP) builds, and every build stops starting at a fixed date: it prints `This build of kotlin-server has expired.` and exits with status 7. refac builds nothing; JetBrains does, and we download, check and install the new build. Expect to do this about every four weeks, until JetBrains ships a stable release.
 
-**State** (change this line on each replacement): pinned build `271.3588.0`, released 2026-11-28, valid through **2026-12-23**.
+**State** (change this line on each replacement): pinned build `271.4960.0`, released 2026-12-21, valid through **2027-01-09**. It has known gaps, see below.
 
-Observed lifetimes, from the release date to the expiry: 262.4739.0 (2026-04-27) about five and a half weeks, 262.9593.0 (2026-07-26) about six weeks, 263.6379.0 (2026-10-03) 27 days, 263.7084.0 (2026-10-17) 27 days, 271.3588.0 (2026-11-28) 25 days. Twice (June and September) the next build reached GitHub only after the old one had expired, so look for the next build about a week before the date above.
+Observed lifetimes, from the release date to the expiry: 262.4739.0 (2026-04-27) about five and a half weeks, 262.9593.0 (2026-07-26) about six weeks, 263.6379.0 (2026-10-03) 27 days, 263.7084.0 (2026-10-17) 27 days, 271.3588.0 (2026-11-28) 25 days, 271.4960.0 (2026-12-21) 19 days. Twice (June and September) the next build reached GitHub only after the old one had expired, so look for the next build about a week before the date above.
 
-**`271.4960.0` is not pinned.** Its GitHub release was published on 2026-12-21 at 10:31 UTC with the archive described here (same checksum), so waiting for the release changed nothing. How it was found: on 2026-12-21 the tag `kotlin-lsp/v271.4960.0` and its JetBrains archive existed (archive dated 2026-12-18, checksum `97f7b150…5ebaf`, valid through 2027-01-09), but GitHub still named `271.3588.0` the latest release. With that build 11 of the 47 real-server tests failed: the server refused package folder renames and many symbol renames (`RenameKotlinClassifierProcessor renames this element, and it has no headless registration`, and `JavaRefactoringSettings.getInstance()` is null). Repeated on 2026-12-22 with the same 11 failures: 3 of 5 Android, 5 of 11 rename (a member function, a property, both batch plans and the single plan; the plain class rename passes), 2 package folder renames and their dispatch test. File moves, moves to another package and Multiplatform pass. The same tests passed on `271.3588.0` with the same refac. So it was not pinned. Look for new builds with `gh api repos/Kotlin/kotlin-lsp/git/matching-refs/tags/kotlin-lsp/v --jq '.[].ref' | sort -V | tail -3` as well, since a tag can come days before its release, and pin one only after step 5 passes.
+**Known gaps of `271.4960.0`.** Pinned on 2026-12-22 although 11 of the 47 real-server tests fail with it, because `271.3588.0` expires the day after and file moves work with the new one, while an expired build does nothing at all. The server refuses, refac prints the refusal and changes nothing.
+
+- **Refused:** renaming a package folder (2 move tests and their dispatch test), many symbol renames (5 of 11: a member function, a property, the plans of a batch and of a single rename) and 3 of 5 Android renames. The reason names `JavaRefactoringSettings.getInstance()` or `it has no headless registration`: a fault of the server build, not of the project.
+- **Works:** file moves, moves to another package, everything Multiplatform, renaming a class with its file.
+- **Way around a refused folder rename:** list the folder's files in `move --batch`, each with its path in the new folder. Tried on 2026-12-22 with the `jvm_project` fixture: every Kotlin and Java importer followed and the project compiled.
+
+The same tests pass on `271.3588.0`. With the next build, run the whole group again and delete this paragraph when it passes.
+
+**A tag can come before its release.** The archive of `271.4960.0` was downloadable days before the GitHub release and did not change. Look for tags too: `gh api repos/Kotlin/kotlin-lsp/git/matching-refs/tags/kotlin-lsp/v --jq '.[].ref' | sort -V | tail -3`.
 
 **How you notice**
 
