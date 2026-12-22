@@ -25,7 +25,8 @@ A MOVE WITH SEVERAL LANGUAGES
   `// Skipped (unsupported extension):` and the command still succeeds.
 
 WHAT IS REFUSED, AND WHY IT IS BETTER THAN GUESSING
-  A rename that would change meaning, a rename of a symbol that also lives in files outside the project
+  A move onto a file that is already there (in a list of moves the order counts: free a name first,
+  then use it), a rename that would change meaning, a rename of a symbol that also lives in files outside the project
   (other packages would stop building), a name that means several symbols (you choose with --line), a
   keyword, a Python dunder, a module name (use `refac move`), a Rust layout move-module does not
   understand, TypeScript moves of more than 30 files, Kotlin moves across Gradle modules, Dart moves that

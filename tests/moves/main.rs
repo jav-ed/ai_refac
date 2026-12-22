@@ -8,7 +8,7 @@ mod batch;
 mod dart;
 mod dry_run;
 mod go;
+mod paths;
 mod python;
-mod relative_path;
 mod rust;
 mod rust_module;

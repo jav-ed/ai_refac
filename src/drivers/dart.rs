@@ -2,6 +2,7 @@ use super::{MovePreview, RefactorDriver, complete_filesystem_moves};
 use crate::drivers::lsp::client::{
     LspClient, PendingChange, apply_pending_changes, collect_workspace_documents,
 };
+use crate::drivers::occupied::{refuse_occupied, requested_steps};
 use anyhow::{Ok, Result, bail};
 use async_trait::async_trait;
 use std::collections::HashMap;
@@ -63,6 +64,7 @@ async fn plan(
         Some(root) => std::path::absolute(root)?,
         None => std::env::current_dir()?,
     };
+    refuse_occupied(&root, &requested_steps(&root, file_map))?;
 
     // The command to start LSP is `dart language-server`
     let dart = crate::servers::executable("dart", &root)?;

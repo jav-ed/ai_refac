@@ -1,3 +1,4 @@
+use super::occupied::{refuse_occupied, requested_steps};
 use super::{MovePreview, RefactorDriver, complete_filesystem_moves};
 use crate::drivers::lsp::client::{SymbolRenameRequest, summarize};
 use analysis::lockfile::NewLockfiles;
@@ -44,6 +45,7 @@ impl RefactorDriver for RustDriver {
         let root_dir = root_path
             .map(Path::to_path_buf)
             .unwrap_or(std::env::current_dir()?);
+        refuse_occupied(&root_dir, &requested_steps(&root_dir, &file_map))?;
         let binary = crate::servers::executable("rust", &root_dir)?;
         let client = crate::drivers::lsp::client::LspClient::new(&binary.to_string_lossy());
         let mut lsp_batch: Vec<(String, String, RustSymbolRenameRequest)> = Vec::new();
@@ -102,6 +104,7 @@ impl RefactorDriver for RustDriver {
         let root_dir = root_path
             .map(Path::to_path_buf)
             .unwrap_or(std::env::current_dir()?);
+        refuse_occupied(&root_dir, &requested_steps(&root_dir, &file_map))?;
         // Cargo writes a missing Cargo.lock while rust-analyzer loads the
         // workspace; a dry run changes no file, so it removes the one it caused.
         let _lockfiles = NewLockfiles::watch(&root_dir);

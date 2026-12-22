@@ -1,6 +1,8 @@
+use super::occupied::{Step, refuse_occupied};
 use super::{MovePreview, RefactorDriver};
-use anyhow::Result;
+use anyhow::{Result, bail};
 use async_trait::async_trait;
+use std::path::Path;
 use std::result::Result::Ok;
 
 mod pyrefly;
@@ -47,6 +49,9 @@ impl RefactorDriver for PythonDriver {
         file_map: Vec<(String, String)>,
         root_path: Option<&std::path::Path>,
     ) -> Result<()> {
+        // Before Rope: a refusal of Rope's would only start the Pyrefly fallback.
+        refuse_occupied_targets(&file_map, root_path)?;
+
         // Prefer Rope because it currently updates imports more reliably for
         // file moves than the Pyrefly `willRenameFiles` path.
         if self.rope.check_availability().await.unwrap_or(false) {
@@ -69,6 +74,7 @@ impl RefactorDriver for PythonDriver {
         file_map: Vec<(String, String)>,
         root_path: Option<&std::path::Path>,
     ) -> Result<MovePreview> {
+        refuse_occupied_targets(&file_map, root_path)?;
         if self.rope.check_availability().await.unwrap_or(false) {
             match self.rope.plan_move(file_map.clone(), root_path).await {
                 Ok(preview) => return Ok(preview),
@@ -79,6 +85,38 @@ impl RefactorDriver for PythonDriver {
         }
         self.pyrefly.plan_move(file_map, root_path).await
     }
+}
+
+/// Rope moves into the new folder under the old name and renames there, so a
+/// move that changes both is two steps.
+fn refuse_occupied_targets(file_map: &[(String, String)], root_path: Option<&Path>) -> Result<()> {
+    let root = match root_path {
+        Some(root) => root.to_path_buf(),
+        None => std::env::current_dir()?,
+    };
+    let mut steps = Vec::new();
+    for (from, to) in file_map {
+        let mut from = root.join(from);
+        let to = root.join(to);
+        if from.parent() != to.parent() && from.file_name() != to.file_name() {
+            let (Some(name), Some(folder)) = (from.file_name(), to.parent()) else {
+                bail!("Cannot move {} to {}", from.display(), to.display());
+            };
+            let landing = folder.join(name);
+            steps.push(Step {
+                from,
+                to: landing.clone(),
+                because: Some("Rope moves a file to its new folder first and renames it there"),
+            });
+            from = landing;
+        }
+        steps.push(Step {
+            from,
+            to,
+            because: None,
+        });
+    }
+    refuse_occupied(&root, &steps)
 }
 
 #[cfg(test)]

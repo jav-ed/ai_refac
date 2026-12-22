@@ -124,7 +124,7 @@ The repository has a skill that teaches your agent when and how to use refac: [`
 > [!IMPORTANT]
 > A move or rename changes your files at once. Commit first or use `--dry-run`, and run your own build and tests afterwards.
 
-- **Check the target first in Python, Dart and Go.** A move there can replace a file that already has the new name. The other languages refuse.
+- **Existing files:** with 0.1.6 or older, check that the target is free before you move Python, Dart, Go or Rust files, because a move could replace a file. Newer versions refuse.
 - **Whole folders** move in TypeScript, JavaScript, Astro, Kotlin and Markdown. In the other languages, list the files.
 - **Go** moves a whole package: when one file goes to another folder, all files of its folder go along.
 - **Rust** files go to another folder with `refac move-module`, not with `move`.
@@ -141,4 +141,10 @@ I was building an AI agent workflow, and moving one file meant reading and editi
 
 - **Questions and problems:** [open an issue](https://github.com/jav-ed/ai_refac/issues). For a larger change, please open one before the pull request.
 - **How it works and how to test it:** [developer docs](Project_Manag/Docs/doc_Start.md) and the [build guide](https://refac.javedab.com/docs/development/build-guide).
-- **License:** [Islamic Software License, Copyleft (ISL-C) 1.2](LICENSE). The source is available, and changed versions you pass on stay under the same license with their source. It is not open source in the OSI sense.
+- **License:** open source under the [Islamic Software License, Copyleft (ISL-C) 1.2](LICENSE). You may use, change and share it, and changed versions stay open too. It does not allow harmful uses, so it is not on the OSI's list.
+
+---
+
+Responsibility · [Inshallah](https://refac.javedab.com/inshallah)
+
+Created by [Zetun Web](https://zetunweb.com/en/)

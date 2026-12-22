@@ -1,5 +1,6 @@
 use super::{MovePreview, RefactorDriver, complete_filesystem_moves};
 use crate::drivers::lsp::client::{LspClient, SymbolRenameRequest, summarize};
+use crate::drivers::occupied::{Step, refuse_occupied};
 use crate::servers;
 use anyhow::Result;
 use async_trait::async_trait;
@@ -43,6 +44,10 @@ impl RefactorDriver for GoDriver {
         let client = LspClient::new(&binary.to_string_lossy());
 
         let lsp_package_requests = package_requests(&root_dir, &file_map)?;
+        refuse_occupied(
+            &root_dir,
+            &disk_steps(&root_dir, &file_map, &lsp_package_requests)?,
+        )?;
 
         // Pass 2: run all cross-dir package renames in one gopls session.
         // Maps source_dir → Vec<(old_abs, new_abs)> of file renames gopls reported.
@@ -114,6 +119,7 @@ impl RefactorDriver for GoDriver {
         let client = LspClient::new(&binary.to_string_lossy());
 
         let requests = package_requests(&root_dir, &file_map)?;
+        refuse_occupied(&root_dir, &disk_steps(&root_dir, &file_map, &requests)?)?;
         let plans = client
             .plan_symbol_renames(
                 &[],
@@ -184,6 +190,56 @@ fn package_requests(
         }
     }
     Ok(requests)
+}
+
+/// What happens on the disk: gopls moves every Go file of a renamed package to
+/// the new folder under its old name, then the requested files get their names.
+fn disk_steps(
+    root_dir: &Path,
+    file_map: &[(String, String)],
+    requests: &[(PathBuf, PathBuf, GoPackageRenameRequest)],
+) -> Result<Vec<Step>> {
+    let mut steps = Vec::new();
+    let mut landed: std::collections::HashMap<PathBuf, PathBuf> = std::collections::HashMap::new();
+    for (source_dir, target_abs, _) in requests {
+        let Some(target_dir) = target_abs.parent() else {
+            anyhow::bail!("Target path has no folder: {}", target_abs.display());
+        };
+        let mut files = std::fs::read_dir(source_dir)?
+            .map(|entry| entry.map(|entry| entry.path()))
+            .collect::<std::io::Result<Vec<_>>>()?;
+        // The folder's own order is arbitrary; the message should not be.
+        files.sort();
+        for from in files {
+            if from.extension().is_none_or(|extension| extension != "go") {
+                continue;
+            }
+            let Some(name) = from.file_name() else {
+                continue;
+            };
+            let to = target_dir.join(name);
+            landed.insert(from.clone(), to.clone());
+            steps.push(Step {
+                from,
+                to,
+                because: Some("a Go package moves with all its files"),
+            });
+        }
+    }
+
+    for (from, to) in file_map {
+        let from = resolve_abs_path(root_dir, Path::new(from));
+        let to = resolve_abs_path(root_dir, Path::new(to));
+        let from = landed.get(&from).cloned().unwrap_or(from);
+        if from != to {
+            steps.push(Step {
+                from,
+                to,
+                because: None,
+            });
+        }
+    }
+    Ok(steps)
 }
 
 fn symbol_requests(

@@ -59,6 +59,7 @@ pub mod go;
 pub mod kotlin;
 pub mod lsp;
 pub mod markdown;
+mod occupied;
 pub mod python;
 pub mod rust;
 pub mod symbol;

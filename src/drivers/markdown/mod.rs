@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 mod apply;
 mod documents;
 mod href;
-mod moves;
+pub(super) mod moves;
 mod parser;
 mod plan;
 mod rewrite;
