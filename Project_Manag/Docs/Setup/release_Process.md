@@ -6,7 +6,7 @@ A release is a GitHub Release with one archive per tested target and a `SHA256SU
 
 **Cutting a release.**
 
-1. Raise `version` in `Cargo.toml` (and let `Cargo.lock` follow), commit, push, and wait until the `ci` workflow is green.
+1. Raise `version` in `Cargo.toml` (and let `Cargo.lock` follow) and `V=` in the README's install commands, commit, push, and wait until the `ci` workflow is green.
 2. `git tag v<version>` and `git push origin v<version>`. The `release` workflow stops when the tag and the `Cargo.toml` version differ.
 3. The workflow builds with `cargo build --release --locked`, packs with `scripts/package_release.sh`, starts the packed binary once to check its version, and publishes the release with generated notes. GitHub shows it as the latest release.
 
