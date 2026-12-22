@@ -55,6 +55,8 @@ mkdir -p ~/.local/bin
 cp target/release/refac ~/.local/bin/refac
 ```
 
+The same build on the server g12 is `just g12-install`: [Deployment](../Architecture/deployment_Pipeline.md).
+
 ## 3. Main CLI
 
 Show help:

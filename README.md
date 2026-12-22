@@ -76,7 +76,7 @@ ln -s ../.agents/skills .claude/skills
 
 Claude Code picks up skills from `.claude/skills/`. The symlink points back to `.agents/skills/`, so there is no duplication: one folder, two entry points.
 
-The `.claude/` directory is tracked in git. `.claude/skills` is listed in `.gitignore` so the symlink itself is not committed (the skills are already tracked under `.agents/`).
+`.claude/` is in `.gitignore`: the symlink is made on each machine and not committed. Of the skills under `.agents/skills/` this repository tracks `refac-cli`, the one it owns.
 
 Other agent tools that support a skills or prompts directory can be wired up the same way: just symlink from their expected path into `.agents/skills/`.
 

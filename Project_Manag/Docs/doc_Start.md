@@ -29,8 +29,9 @@ Language servers are never left running: a command starts the server it needs, u
 - [Rust](Features/Rust/linker_Rust.md): LSP file renames, semantic module-subtree moves, workspace reference migration, strict v1 limits.
 - [Markdown](Features/Markdown/linker_Markdown.md): moving Markdown files, assets, and document folders with every link that follows (inline, reference, HTML, `%20`, queries), fixing Markdown links to files other backends moved, the rollback and refusal rules, and the limits (wiki-links, MDX imports, front matter).
 - [Install & Build](Guides/dev_Guide.md): build from source, symlink to `~/.local/bin/`, cargo install, PATH setup.
+- [Deployment](Architecture/deployment_Pipeline.md): how a build reaches javPc and the server g12 (`just g12-status`, `just g12-install`), and why the g12 build links against g12's own libm. Read it before installing on g12.
 - [Testing & Debugging](Guides/testing_And_Debugging.md): test suite structure, fixture projects, batch move tests, rename tests, the ignored real-server tests (Kotlin, Go, Rust, Python, Dart), the server-free `doctor` tests, debugging failures.
-- [Agent Skill](../../.agents/skills/refac-cli/SKILL.md): using `refac` through an AI agent, Claude Code integration, language constraints summary.
+- [Agent Skill](../../.agents/skills/refac-cli/SKILL.md): using `refac` through an AI agent, Claude Code integration, language constraints summary. This repository owns it, see [Responsibility](Descr/responsibility.md).
 - [Project Goal](Descr/goal.md): scope, direction, and intended use.
 - [Investigations](Investigation/linker_Investigation.md): evidence behind engine choices: the TypeScript symbol-rename engine comparison with test cases, speed, memory, and the silent failures found, the Kotlin tool comparison with the hands-on results against the real server, the Markdown tool comparison, and the symbol-rename study for Go, Rust, Python, and Dart (a Python matrix across five engines, gopls partial answers under load, the Dart analysis race).
 - [Tool Research](Research/tool_Research_Report.md): why each file-move backend was chosen over alternatives.
