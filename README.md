@@ -61,7 +61,7 @@ refac doctor kotlin   # the steps for one language
 Linux x86_64. No Rust needed:
 
 ```bash
-V=0.1.6
+V=0.1.7
 curl -LO https://github.com/jav-ed/ai_refac/releases/download/v$V/refac-$V-linux-x86_64.tar.gz
 curl -LO https://github.com/jav-ed/ai_refac/releases/download/v$V/SHA256SUMS
 sha256sum -c SHA256SUMS
@@ -124,7 +124,7 @@ The repository has a skill that teaches your agent when and how to use refac: [`
 > [!IMPORTANT]
 > A move or rename changes your files at once. Commit first or use `--dry-run`, and run your own build and tests afterwards.
 
-- **Existing files:** with 0.1.6 or older, check that the target is free before you move Python, Dart, Go or Rust files, because a move could replace a file. Newer versions refuse.
+- **Existing files** are never replaced: refac stops and names the file in the way. Version 0.1.6 and older could replace a file when moving Python, Dart, Go or Rust, so please update.
 - **Whole folders** move in TypeScript, JavaScript, Astro, Kotlin and Markdown. In the other languages, list the files.
 - **Go** moves a whole package: when one file goes to another folder, all files of its folder go along.
 - **Rust** files go to another folder with `refac move-module`, not with `move`.
